@@ -89,6 +89,7 @@
     'yunying-PC/mall-recommend.html':     ['10b-商城运营/05-推荐位管理', '', '推荐位管理'],
     'yunying-PC/mall-video.html':         ['10b-商城运营/07-视频看货管理', '', '视频看货管理'],
     'yunying-PC/ai-route.html':           ['18-系统设置/01-AI服务助手配置', '', 'AI 服务助手配置'],
+ 'yunying-PC/datav-config.html':       ['18-系统设置/02-大屏配置', '', '大屏配置'],
     'yunying-PC/mall-product-audit.html': ['10b-商城运营/08-商品审核', '', '商品审核'],
     'yunying-PC/mall-product-add.html':   ['10b-商城运营/09-商品新增与阶梯价', '', '商品新增与阶梯价'],
     'yunying-PC/mall-ops.html':           ['10b-商城运营/09-商品新增与阶梯价', '商品列表', '商品列表'],

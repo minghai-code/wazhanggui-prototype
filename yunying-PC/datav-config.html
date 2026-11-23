@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大屏配置 - 系统设置</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="tailwind.css">
+<style>
+  :root{--brand:#FF4D2D;--ink:#1F2430;--line:#E8EAF0;--muted:#7A8290;--bg:#F5F6FA}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+  .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:10px;font-size:11px;background:#FFF1EC;color:var(--brand);margin-left:8px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:7px 13px;font-size:12px;color:#3C4354;cursor:pointer;transition:.15s}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#e63f21;color:#fff}
+  .btn.ghost{background:transparent}
+  .btn.mini{padding:3px 8px;font-size:11px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:8px}
+  .mk{display:inline-flex;align-items:center;padding:1px 6px;border-radius:9px;font-size:10px;line-height:16px;white-space:nowrap}
+  .mk-a{background:#E8F3FF;color:#2369B8}.mk-b{background:#E7F7F2;color:#178A69}
+  .mk-c{background:#FFF4E2;color:#B26A00}.mk-d{background:#F0EBFF;color:#6B43B8}
+  .mk-e{background:#F2F3F5;color:#7A8290}.mk-manual{background:#FFF1EC;color:#D9381E}
+  .nav-item{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:6px;font-size:13px;color:#5A6270;cursor:pointer}
+  .nav-item:hover{background:#F7F8FB}
+  .nav-item.on{background:#FFF1EC;color:var(--brand);font-weight:600}
+  .nav-item .cnt{margin-left:auto;font-size:11px;color:#9AA1AE}
+  .row-input{width:100%;border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:12px;outline:none;background:#fff}
+  .row-input:focus{border-color:var(--brand);box-shadow:0 0 0 2px #FFF1EC}
+  .row-input:disabled{background:#F5F6FA;color:#9AA1AE}
+  .sw{position:relative;width:34px;height:18px;border-radius:10px;background:#CFD4DC;cursor:pointer;transition:.18s;display:inline-block;vertical-align:middle}
+  .sw:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .sw.on{background:var(--brand)}.sw.on:after{left:18px}
+  td{padding:8px 9px;border-bottom:1px solid #F0F1F5;font-size:12px;vertical-align:middle}
+  th{background:#FAFBFD;color:#7A8290;font-weight:600;font-size:11px;text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:min(1080px,96vw);background:#fff;box-shadow:-8px 0 30px rgba(20,24,40,.16);z-index:60;transform:translateX(105%);transition:.25s;display:flex;flex-direction:column}
+  .drawer.open{transform:translateX(0)}
+  .mask{position:fixed;inset:0;background:rgba(20,24,40,.35);z-index:50;display:none}
+  .mask.open{display:block}
+  .kpi{background:linear-gradient(135deg,#12203A,#243A63);border:1px solid #34507B;border-radius:8px;padding:12px 10px;color:#fff;text-align:center}
+  .kpi .k-val{font-size:22px;font-weight:700;line-height:1.2}
+  .kpi .k-name{font-size:11px;opacity:.75}
+  .kpi .k-trend{font-size:11px;margin-top:3px}.k-trend.up{color:#4ADE80}.k-trend.dn{color:#F87171}
+  .mini-card{background:#fff;border:1px solid var(--line);border-radius:6px;padding:9px 10px;margin-bottom:8px;font-size:12px}
+  .hint{background:#FFF8E6;border:1px solid #FFE0A3;color:#8A6100;border-radius:6px;padding:9px 12px;font-size:12px}
+  .err{color:#D9381E;font-size:11px;margin-top:3px;display:none}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 15px}
+  .stat .v{font-size:21px;font-weight:700}.stat .l{font-size:11px;color:var(--muted);margin-top:2px}
+  select{cursor:pointer}
+</style>
+</head>
+<body>
+<div class="p-6">
+  <div class="flex items-start justify-between mb-4">
+    <div>
+      <h1 class="text-[20px] font-bold text-[#1F2430]">大屏配置<span class="tag">18 系统设置</span><span class="tag">参观汇报 · 指标临时覆盖</span></h1>
+      <p class="text-[12px] text-[#7A8290] mt-1">按驾驶舱首屏 9 大模块配置指标值。有源指标逐项开关：开=大屏显示手填值，关=大屏显示后台真实值；无源指标只能手填。</p>
+    </div>
+    <div class="flex gap-2">
+      <button class="btn" onclick="openHistory()"><i class="fa-solid fa-clock-rotate-left"></i> 配置记录</button>
+      <button class="btn" onclick="openPreview()"><i class="fa-solid fa-display"></i> 大屏预览</button>
+      <button class="btn" onclick="restoreReal()"><i class="fa-solid fa-rotate-left"></i> 全部恢复真实</button>
+      <button class="btn" onclick="clearAll()"><i class="fa-solid fa-eraser"></i> 清空手填</button>
+      <button class="btn primary" onclick="saveAll()"><i class="fa-solid fa-floppy-disk"></i> 全部保存</button>
+    </div>
+  </div>
+
+  <div class="hint mb-4">
+    <i class="fa-solid fa-circle-info"></i>
+    <b>口径说明</b>：2026-11-20 PM 裁决废弃 A/B/C/D/E 五类采集码，全篇只用「有源 / 无源」二分类：有源＝存在专门在用系统模块持续维护，每指标一个覆盖开关；无源＝只为大屏展示手填，仅手填、标「人工录入」。共 123 项（有源 92 / 无源 31）。手填值按「指标 + 时间口径」分别保存；2026-11-20 四流专题弹窗已下线，本页同步移除该模块。
+  </div>
+
+  <div class="grid grid-cols-4 gap-3 mb-4" id="stats"></div>
+
+  <div class="flex gap-4" style="align-items:flex-start">
+    <div class="card p-2" style="width:210px;flex:none" id="nav"></div>
+    <div class="card p-4" style="flex:1;min-width:0">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h2 class="text-[15px] font-bold" id="modTitle"></h2>
+          <p class="text-[11px] text-[#7A8290] mt-1" id="modNote"></p>
+        </div>
+        <div class="flex gap-2">
+          <button class="btn mini" onclick="addItem()"><i class="fa-solid fa-plus"></i> 添加指标</button>
+          <button class="btn mini" onclick="toggleJson()"><i class="fa-solid fa-code"></i> 高级 JSON</button>
+          <button class="btn mini primary" onclick="saveModule()">保存本模块</button>
+        </div>
+      </div>
+
+      <div id="jsonBox" style="display:none" class="mb-3">
+        <div class="text-[11px] text-[#7A8290] mb-1">直接编辑当前模块指标 JSON（应用后覆盖表格值；非法 JSON 不改动表格）</div>
+        <textarea id="jsonText" class="row-input" rows="7" style="font-family:Consolas,monospace"></textarea>
+        <div class="mt-2"><button class="btn mini" onclick="applyJson()">应用到表格</button></div>
+      </div>
+
+      <table>
+        <thead><tr>
+          <th style="width:22%">指标项 / 数据键</th>
+          <th style="width:9%">时间口径</th>
+          <th style="width:10%">真实值</th>
+          <th style="width:13%">手填值</th>
+          <th style="width:8%">单位</th>
+          <th style="width:10%">趋势文案</th>
+          <th style="width:7%">升/降</th>
+          <th style="width:9%">临时覆盖</th>
+          <th style="width:12%">操作</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty" class="py-8 text-center text-[#9AA1AE] text-[12px]" style="display:none">该模块暂无指标，点「添加指标」新增。</div>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mask" onclick="closeDrawers()"></div>
+
+<div class="drawer" id="previewDrawer">
+  <div class="p-4 border-b flex items-center justify-between">
+    <div><h2 class="text-[16px] font-bold">大屏预览 <span class="tag">实时反映当前配置</span></h2>
+    <p class="text-[11px] text-[#7A8290] mt-1">仅模拟首屏数值卡片；开覆盖显示手填值，关覆盖显示真实值</p></div>
+    <button class="btn" onclick="closeDrawers()">关闭</button>
+  </div>
+  <div class="p-4 overflow-auto" style="background:#0E1930" id="previewBody"></div>
+</div>
+
+<div class="drawer" id="historyDrawer" style="width:min(680px,96vw)">
+  <div class="p-4 border-b flex items-center justify-between">
+    <div><h2 class="text-[16px] font-bold">配置记录</h2><p class="text-[11px] text-[#7A8290] mt-1">每次保存生成一条；可恢复到指定记录</p></div>
+    <button class="btn" onclick="closeDrawers()">关闭</button>
+  </div>
+  <div class="p-4 overflow-auto" id="historyBody"></div>
+</div>
+
+<script>
+/* ============ 指标字典：key 冻结，与驾驶舱接入契约一致 ============ */
+var MODULES = [
+ {id:'top',name:'顶部核心指标',note:'驾驶舱顶部 6 个核心磁贴。累计交易额 / 累计销量整项无源·大屏手填，其余有源配覆盖开关。',items:[
+  {k:'top.tradeAmount',n:'累计交易额',u:'万元',s:'无源',r:'5.28',p:'本年',lock:1,why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'top.salesVolume',n:'累计销量',u:'项',s:'无源',r:'12.6',p:'本年',lock:1,why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'top.merchants',n:'入驻商户',u:'家',s:'有源',r:'3286',p:'近30天',lock:1,why:'04 实体商户档案 + 10 商城商户列表'},
+  {k:'top.footfall',n:'累计客流',u:'人',s:'有源',r:'421',p:'本年',why:'03 智慧物联·客流摄像头/道闸'},
+  {k:'top.visits',n:'平台访问量',u:'项',s:'有源',r:'8.6',p:'近30天',why:'平台埋点（买家端 App/PC）'},
+  {k:'top.index',n:'袜业指数',u:'项',s:'有源',r:'112.6',p:'近30天',why:'09 内容管理·产业指数发布；配置后台'},
+ ]},
+ {id:'industry',name:'产业专题',note:'产业专题：企业库系列指企业库-企业列表（有源）；数字工厂 / 数字工厂接入无源。',items:[
+  {k:'industry.enterpriseTotal',n:'企业总数',u:'家',s:'有源',r:'2864',p:'本年',lock:1,why:'企业库-企业列表（测试环境已做，原型待补）·统一社会信用代码'},
+  {k:'industry.aboveScale',n:'规上企业',u:'家',s:'有源',r:'386',p:'近30天',lock:1,why:'企业库-企业列表·是否规上企业=是（测试环境已做，原型待补）'},
+  {k:'industry.digitalFactory',n:'数字工厂',u:'项',s:'无源',r:'46',p:'近30天',why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'industry.i10',n:'产业构成占比',u:'%',s:'有源',r:'96.2',p:'本年',why:'企业库-企业列表·产业类型（测试环境已做，原型待补）'},
+  {k:'industry.i11',n:'袜业指数',u:'项',s:'有源',r:'153',p:'近30天',why:'09 产业指数发布'},
+  {k:'industry.i12',n:'袜业指数趋势',u:'项',s:'有源',r:'166',p:'近30天',why:'位置：近 12 月指数折线；数据源：09 产业指数发布'},
+  {k:'industry.i13',n:'产业构成占比',u:'%',s:'有源',r:'78.5',p:'本年',why:'位置：四类环形；数据源：企业库-企业列表·产业类型（测试环境已做，原型待补）'},
+  {k:'industry.i14',n:'企业规模结构',u:'家',s:'有源',r:'250',p:'本年',why:'位置：规上 / 限上 / 中小微 环形；数据源：企业库-企业列表·是否规上企业（测试环境已做，原型待补）'},
+  {k:'industry.i15',n:'企业分布（按区域）',u:'家',s:'有源',r:'267',p:'本年',why:'位置：各镇街/园区企业数；数据源：企业库-企业列表·企业区域（测试环境已做，原型待补）'},
+  {k:'industry.i16',n:'数字工厂接入',u:'项',s:'无源',r:'218',p:'近30天',why:'位置：数字工厂数 / 智能袜机联网数 / 联网率；数据源：大屏配置（大屏展示手工填报一个总数）'},
+ ]},
+ {id:'chain',name:'产业服务专题',note:'产业服务与共享发布中心：服务对接总数、政策发布等按 v1.4 清单定性。',items:[
+  {k:'chain.matchTotal',n:'服务对接总数',u:'次',s:'有源',r:'386',p:'本年',lock:1,why:'13 产业链服务各子模块'},
+  {k:'chain.i18',n:'服务类型分布',u:'项',s:'有源',r:'244',p:'本年',why:'13 产业链服务'},
+  {k:'chain.i19',n:'服务对接总量',u:'次',s:'有源',r:'3007',p:'近30天',why:'13'},
+  {k:'chain.financeAmount',n:'金融撮合金额',u:'万元',s:'无源',r:'836',p:'近30天',why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'chain.i21',n:'在招岗位',u:'家',s:'有源',r:'369',p:'近30天',why:'13a 人才招聘·岗位管理'},
+  {k:'chain.i22',n:'收到简历',u:'人',s:'有源',r:'8174',p:'近30天',why:'13a 投递管理'},
+  {k:'chain.policyPublish',n:'政策发布',u:'项',s:'无源',r:'309',p:'近30天',why:'**无数据源**'},
+  {k:'chain.i24',n:'入驻服务商',u:'家',s:'有源',r:'420',p:'近30天',why:'13 中介服务·服务商台账 + 金融/知产服务商'},
+  {k:'chain.i25',n:'各类型服务对接量',u:'次',s:'有源',r:'3685',p:'近30天',why:'13'},
+  {k:'chain.i26',n:'人才招聘服务',u:'项',s:'有源',r:'348',p:'近30天',why:'13a'},
+  {k:'chain.i27',n:'技术共享与知识产权',u:'项',s:'有源',r:'361',p:'近30天',why:'13 技术成果 / 技术需求 / 知产配置（点击量）'},
+  {k:'chain.i28',n:'服务商类型构成',u:'%',s:'有源',r:'78.5',p:'本年',why:'13 服务商台账'},
+  {k:'chain.i29',n:'服务对接量趋势',u:'次',s:'有源',r:'4137',p:'近30天',why:'13'},
+  {k:'chain.i30',n:'金融产品构成',u:'%',s:'有源',r:'96.2',p:'本年',why:'13b 金融·金融产品类型字段'},
+  {k:'chain.pubThisYear',n:'本年发布',u:'项',s:'有源',r:'33',p:'本年',lock:1,why:'08 活动运营·活动列表（主办方 = 袜业城）'},
+  {k:'chain.i32',n:'进行中',u:'项',s:'有源',r:'426',p:'近30天',why:'08 活动列表'},
+  {k:'chain.i33',n:'待开始',u:'项',s:'有源',r:'439',p:'近30天',why:'08'},
+  {k:'chain.i34',n:'报名中',u:'项',s:'有源',r:'452',p:'近30天',why:'08'},
+  {k:'chain.i35',n:'已结束',u:'项',s:'有源',r:'465',p:'近30天',why:'08'},
+  {k:'chain.signupTotal',n:'累计报名',u:'项',s:'有源',r:'186',p:'本年',lock:1,why:'08 报名管理'},
+  {k:'chain.checkinTotal',n:'累计签到',u:'人',s:'有源',r:'152',p:'本年',lock:1,why:'08 签到管理'},
+  {k:'chain.checkinRate',n:'平均签到率',u:'%',s:'有源',r:'90.5',p:'近30天',why:'08 报名（已通过）+ 签到'},
+  {k:'chain.i39',n:'近期发布列表',u:'项',s:'有源',r:'517',p:'近30天',why:'08 活动列表'},
+  {k:'chain.i40',n:'活动发布与报名趋势',u:'项',s:'有源',r:'530',p:'近30天',why:'08'},
+  {k:'chain.i41',n:'活动类型分布',u:'项',s:'有源',r:'543',p:'本年',why:'08 活动类型'},
+  {k:'chain.i42',n:'活动状态分布',u:'项',s:'有源',r:'556',p:'本年',why:'08'},
+  {k:'chain.i43',n:'报名审核构成',u:'%',s:'有源',r:'78.5',p:'本年',why:'08 报名管理'},
+  {k:'chain.i44',n:'报名与签到趋势',u:'人',s:'有源',r:'15148',p:'近30天',why:'08'},
+  {k:'chain.i45',n:'各活动报名情况',u:'项',s:'有源',r:'595',p:'近30天',why:'08'},
+  {k:'chain.i46',n:'活动执行效果',u:'项',s:'有源',r:'608',p:'近30天',why:'08 签到（主体）；**满意度为手填构成，08 无字段**'},
+  {k:'chain.i47',n:'近期发布与执行',u:'项',s:'有源',r:'621',p:'近30天',why:'08 活动列表'},
+ ]},
+ {id:'brand',name:'精品馆专题',note:'精品馆与跨境页签：跨境仅保留首屏 4 项 KPI，跨境弹窗已下线。',items:[
+  {k:'brand.shopCount',n:'精品馆数量',u:'项',s:'有源',r:'86',p:'本年',why:'10 商城运营·店铺列表（店铺类型 = 品牌店铺/品牌馆展示）'},
+  {k:'brand.i49',n:'精品馆商品',u:'个',s:'有源',r:'365',p:'近30天',why:'10 商品列表'},
+  {k:'brand.sales',n:'精品馆销售额',u:'万元',s:'有源',r:'1860',p:'近30天',why:'10 订单'},
+  {k:'brand.i51',n:'精品馆订单',u:'单',s:'有源',r:'1599',p:'近30天',why:'10 订单'},
+  {k:'brand.selfSales',n:'自营销售额',u:'万元',s:'有源',r:'3640',p:'近30天',why:'10 商城·订单（mall-order-inquiry.html，字段=订单金额/支付状态）+ 店铺类型（mall-shop-list.html）'},
+  {k:'brand.i53',n:'自营订单',u:'单',s:'有源',r:'1657',p:'近30天',why:'10 订单'},
+  {k:'brand.i54',n:'复购率',u:'%',s:'有源',r:'88.6',p:'近30天',why:'10 订单'},
+  {k:'brand.i55',n:'精品馆曝光量',u:'项',s:'有源',r:'725',p:'近30天',why:'平台埋点'},
+  {k:'brand.i56',n:'精品馆销售额趋势',u:'万元',s:'有源',r:'2168',p:'近30天',why:'10 订单'},
+  {k:'brand.i57',n:'精品馆 vs 自营对比',u:'项',s:'有源',r:'751',p:'近30天',why:'10 订单'},
+  {k:'brand.i58',n:'热销精品品牌 TOP8',u:'家',s:'有源',r:'38',p:'近30天',why:'10 订单 + 品牌标签'},
+  {k:'brand.i59',n:'客户构成',u:'%',s:'有源',r:'88.6',p:'本年',why:'10 订单'},
+  {k:'brand.i60',n:'客单价与复购趋势',u:'万元',s:'有源',r:'2316',p:'近30天',why:'10 订单'},
+  {k:'brand.i61',n:'跨境品牌',u:'家',s:'无源',r:'89',p:'近30天',why:'**13 外贸服务全部 dev**；10 无跨境字段'},
+  {k:'brand.i62',n:'跨境销售额',u:'万元',s:'无源',r:'2390',p:'近30天',why:'同上'},
+  {k:'brand.i63',n:'跨境订单',u:'单',s:'无源',r:'1947',p:'近30天',why:'同上'},
+  {k:'brand.i64',n:'跨境 SKU',u:'个',s:'无源',r:'140',p:'近30天',why:'同上'},
+  {k:'brand.i65',n:'目标国家 / 地区',u:'项',s:'无源',r:'855',p:'近30天',why:'后台无跨境模块 → 手工填报'},
+  {k:'brand.i66',n:'海外仓',u:'家',s:'无源',r:'174',p:'近30天',why:'后台无海外仓模块 → 手工填报'},
+  {k:'brand.i67',n:'跨境复购率',u:'%',s:'无源',r:'90.5',p:'近30天',why:'同上'},
+  {k:'brand.i68',n:'跨境客单价',u:'万元',s:'无源',r:'2612',p:'近30天',why:'同上'},
+  {k:'brand.i69',n:'跨境销售额趋势',u:'万元',s:'无源',r:'2649',p:'近30天',why:'同上'},
+  {k:'brand.i70',n:'跨境订单与国家分布',u:'单',s:'无源',r:'2150',p:'本年',why:'同上'},
+  {k:'brand.i71',n:'跨境平台渠道构成',u:'%',s:'无源',r:'92.4',p:'本年',why:'同上'},
+  {k:'brand.i72',n:'跨境热销品类',u:'个',s:'无源',r:'276',p:'近30天',why:'同上'},
+  {k:'brand.i73',n:'出海服务矩阵',u:'项',s:'无源',r:'59',p:'近30天',why:'13 外贸服务（dev）'},
+  {k:'brand.i74',n:'跨境物流与仓配',u:'家',s:'无源',r:'310',p:'近30天',why:'后台无跨境物流模块 → 手工填报'},
+  {k:'brand.i75',n:'跨境客户构成',u:'%',s:'无源',r:'96.2',p:'本年',why:'同上'},
+  {k:'brand.i76',n:'跨境客单价与复购趋势',u:'万元',s:'无源',r:'2908',p:'近30天',why:'同上'},
+ ]},
+ {id:'wsl',name:'文商旅专题',note:'袜博会专题：签单数量 / 签单金额无源，其余有源。',items:[
+  {k:'wsl.exhibitors',n:'袜博会参展商',u:'项',s:'有源',r:'486',p:'近30天',why:'14 袜博会·参展商管理'},
+  {k:'wsl.visitors',n:'参观登记',u:'人',s:'有源',r:'32000',p:'近30天',why:'14 参观申请管理'},
+  {k:'wsl.checkin',n:'扫码签到',u:'人',s:'有源',r:'28640',p:'近30天',why:'14 签到管理'},
+  {k:'wsl.deals',n:'签单数量',u:'项',s:'无源',r:'126',p:'本年',why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'wsl.dealAmount',n:'签单金额',u:'万元',s:'无源',r:'4.6',p:'近30天',why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'wsl.i82',n:'现场活动',u:'项',s:'有源',r:'176',p:'近30天',why:'14 日程安排管理'},
+  {k:'wsl.i83',n:'袜博会专题分析',u:'项',s:'有源',r:'189',p:'近30天',why:'14 参展商/参观/签到（主体）；**签单、出租率为手填构成**'},
+  {k:'wsl.i84',n:'活动参与趋势',u:'项',s:'有源',r:'202',p:'近30天',why:'14/08'},
+  {k:'wsl.i85',n:'活动类型分布',u:'项',s:'有源',r:'215',p:'本年',why:'14/08'},
+  {k:'wsl.i86',n:'袜博会展区品类分布',u:'个',s:'有源',r:'34',p:'本年',why:'14 参展商主营品类'},
+ ]},
+ {id:'ai',name:'AI 智能专题',note:'AI 智能专题：原设计类指标已拆为 AI 生图 / AI 文案 / AI 个性定制；智能体应用无源。',items:[
+  {k:'ai.calls',n:'AI 调用量',u:'次',s:'有源',r:'12.6',p:'近30天',why:'12 AI 工具运营·使用统计'},
+  {k:'ai.find',n:'AI 找货',u:'项',s:'有源',r:'3420',p:'近30天',why:'12 / 买家端埋点'},
+  {k:'ai.ask',n:'智能问答',u:'项',s:'有源',r:'8640',p:'近30天',why:'12 / 17'},
+  {k:'ai.imageGen',n:'AI 生图',u:'项',s:'有源',r:'280',p:'近30天',why:'12 AI 工具运营·使用统计'},
+  {k:'ai.copywriting',n:'AI 文案',u:'项',s:'有源',r:'293',p:'近30天',why:'12 AI 工具运营·使用统计'},
+  {k:'ai.customDesign',n:'AI 个性定制',u:'项',s:'有源',r:'306',p:'近30天',why:'12 AI 工具运营·使用统计'},
+  {k:'ai.audit',n:'AI 商品审核',u:'个',s:'有源',r:'5860',p:'近30天',why:'10 商品审核'},
+  {k:'ai.knowledge',n:'知识库',u:'项',s:'有源',r:'36',p:'近30天',why:'17 知识中心·知识库管理（测试环境已做，原型待补）'},
+  {k:'ai.agentApps',n:'智能体应用',u:'项',s:'无源',r:'345',p:'近30天',why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'ai.i96',n:'AI 调用量趋势',u:'次',s:'有源',r:'2708',p:'近30天',why:'12'},
+  {k:'ai.i97',n:'AI 工具使用分布',u:'次',s:'有源',r:'2821',p:'本年',why:'12'},
+  {k:'ai.trend',n:'袜品流行趋势',u:'项',s:'有源',r:'384',p:'近30天',why:'平台热销榜单·商品名称 + 图片（显示效果不变）'},
+ ]},
+ {id:'property',name:'智慧物业专题',note:'智慧物业专题含小弹窗 2 项；本年收缴率 / 巡检完成率 / 催缴提醒数无源。',items:[
+  {k:'property.shopRate',n:'商铺出租率',u:'%',s:'有源',r:'92.4',p:'近30天',why:'02 资源状态看板 + 05 合同'},
+  {k:'property.feeRate',n:'本年收缴率',u:'%',s:'无源',r:'95.2',p:'本年',why:'大屏配置（大屏展示手工填报一个总数）'},
+  {k:'property.i101',n:'告警处置率',u:'%',s:'有源',r:'92.4',p:'近30天',why:'03 告警中心（IoT 设备域）'},
+  {k:'property.i102',n:'今日工单',u:'单',s:'有源',r:'3078',p:'今日',why:'07 报修工单'},
+  {k:'property.workOrderRate',n:'工单办结率',u:'%',s:'有源',r:'96.8',p:'近30天',why:'07 报修工单'},
+  {k:'property.inspectRate',n:'巡检完成率',u:'%',s:'无源',r:'88.6',p:'近30天',why:'**07 无巡检管理页**'},
+  {k:'property.i105',n:'今日投诉',u:'单',s:'有源',r:'3165',p:'今日',why:'07 投诉建议'},
+  {k:'property.collectionReminders',n:'催缴提醒数',u:'项',s:'无源',r:'24',p:'近30天',why:'04 租金催缴'},
+  {k:'property.i107',n:'报修工单漏斗',u:'单',s:'有源',r:'3223',p:'近30天',why:'07 报修工单'},
+  {k:'property.i108',n:'实时告警流',u:'个',s:'有源',r:'408',p:'近30天',why:'03'},
+  {k:'property.i122',n:'在线机器人 6 台 / 今日巡检 24 次 / 识别异常 3 起 / 自动派单 3 单；巡检记录（位置/时间/状态）',u:'组',s:'有源',r:'696',p:'今日',why:'位置：AI 机器人巡检；数据源：03/07（机器人系统）'},
+  {k:'property.i123',n:'监控点位 118 个 / 在线 115 / 离线 3 / 今日回看 42 次；4 路画面',u:'次',s:'有源',r:'5759',p:'今日',why:'位置：视频监控；数据源：03 视频监控'},
+ ]},
+ {id:'map',name:'园区地图',note:'园区地图按楼层 / 点位聚合项配置；原料市场 / 云仓 / 直播基地无源。',items:[
+  {k:'map.i109',n:'商铺总数 / 出租率 / 今日客流 / 今日交易额',u:'%',s:'有源',r:'88.6',p:'今日',why:'位置：大唐袜业城 · 总；数据源：02 + 03 + 10'},
+  {k:'map.i110',n:'商铺 486 间 / 出租率 96.2% / 今日客流 18,240 人 / 热销品类 运动袜·船袜·童袜 / 今日交易额 96.2 万',u:'组',s:'有源',r:'540',p:'今日',why:'位置：1F；数据源：02 + 03 + 10'},
+  {k:'map.i111',n:'商铺 432 间 / 出租率 91.8% / 今日客流 12,860 人 / 热销品类 商务袜·连裤袜·定制 / 今日交易额 96.3 万',u:'组',s:'有源',r:'553',p:'今日',why:'位置：2F；数据源：同上'},
+  {k:'map.i112',n:'商铺 362 间 / 出租率 88.4% / 今日客流 9,620 人 / 热销品类 品牌馆·直播档口 / 今日交易额 96.4 万',u:'组',s:'有源',r:'566',p:'今日',why:'位置：3F；数据源：同上'},
+  {k:'map.i113',n:'市场商户 486 家 / 今日交易额 96 万 / 库容利用率 78% / 品类构成 棉纱42%·化纤31%·氨纶15%·辅料12%',u:'%',s:'无源',r:'78.5',p:'今日',why:'位置：原料市场；数据源：11 原料市场 dev、无后台原型 → 手工填报'},
+  {k:'map.i114',n:'今日进出车辆 3,412 辆 / 当前通行 12 辆/分 / 设备状态 在线',u:'个',s:'有源',r:'30',p:'今日',why:'位置：东门道闸；数据源：03'},
+  {k:'map.i115',n:'2,208 辆 / 8 辆/分 / 在线',u:'项',s:'有源',r:'605',p:'本年',why:'位置：南门道闸；数据源：03'},
+  {k:'map.i116',n:'1,760 辆 / 5 辆/分 / 离线维修',u:'项',s:'有源',r:'618',p:'本年',why:'位置：西门道闸；数据源：03'},
+  {k:'map.i117',n:'在线状态 / 今日告警 / 点位',u:'个',s:'有源',r:'81',p:'今日',why:'位置：监控 A-07 / B-12；数据源：03'},
+  {k:'map.i118',n:'状态 / 最近报警时间',u:'组',s:'有源',r:'644',p:'本年',why:'位置：烟感 S-21 / 温感 W-08；数据源：03'},
+  {k:'map.i119',n:'参展商 486 家 / 参观登记 3.2 万 / 签单金额 4.6 亿',u:'万元',s:'有源',r:'699',p:'本年',why:'位置：袜博会展馆；数据源：14'},
+  {k:'map.i120',n:'仓储面积 18.6 万㎡ / 库容利用率 82.4% / 今日出入库 9,680 单',u:'%',s:'无源',r:'96.2',p:'今日',why:'位置：云仓 / 共享仓；数据源：后台无仓储模块 → 手工填报'},
+  {k:'map.i121',n:'今日直播 86 场 / 在线观看 5.2 万 / 带货成交 236 万',u:'人',s:'无源',r:'11557',p:'今日',why:'位置：直播基地；数据源：后台无直播台账模块 → 手工填报'},
+ ]},
+];
+var SRC_NAME={'有源':'系统数据','无源':'人工录入'};
+var STORE='datav_manual_config_v1';
+var PERIODS=['今日','近7天','近30天','本年'];
+var cur='top';
+var state={version:'1',updatedAt:'',updatedBy:'运营管理员',items:{},history:[]};
+var dirty=false;
+
+function allDefs(){var a=[];MODULES.forEach(function(m){m.items.forEach(function(i){a.push(i)})});return a}
+function def(k){var f=allDefs().filter(function(i){return i.k===k})[0];return f||null}
+function hasSource(s){return s==='有源'}
+function getItem(k){
+  if(!state.items[k]) state.items[k]={value:'',unit:'',period:'',override:false,source:'',hasSource:true,trendText:'',trendDir:'up',note:''};
+  return state.items[k];
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(STORE);
+    if(raw){var o=JSON.parse(raw);if(o&&o.items){state=o;state.history=o.history||[]}}
+  }catch(e){}
+  allDefs().forEach(function(i){
+    var it=getItem(i.k);
+    if(!it.unit) it.unit=i.u;
+    if(!it.period) it.period=i.p;
+    if(!it.source) it.source=i.s;
+    it.hasSource=hasSource(i.s);
+    if(!it.hasSource) it.override=true;
+  });
+  renderAll();
+}
+function persist(){
+  state.version='1';
+  state.updatedAt=new Date().toLocaleString('zh-CN',{hour12:false});
+  try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('本地存储不可用，配置仅保留在本次会话')}
+  dirty=false;
+}
+function toast(msg){
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;left:50%;top:24px;transform:translateX(-50%);background:#1F2430;color:#fff;padding:10px 18px;border-radius:6px;z-index:99;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.2)';
+  d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.remove()},2300);
+}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+/* ============ 渲染 ============ */
+function renderAll(){renderNav();renderStats();renderTable()}
+function renderNav(){
+  var h='';
+  MODULES.forEach(function(m){
+    var on=m.id===cur?' on':'';
+    h+='<div class="nav-item'+on+'" onclick="pick(\''+m.id+'\')"><i class="fa-solid fa-layer-group"></i>'+esc(m.name)+'<span class="cnt">'+m.items.length+'</span></div>';
+  });
+  document.getElementById('nav').innerHTML=h;
+  var m=MODULES.filter(function(x){return x.id===cur})[0];
+  document.getElementById('modTitle').textContent=m.name;
+  document.getElementById('modNote').textContent=m.note;
+}
+function renderStats(){
+  var defs=allDefs(), on=0, noSrc=0, filled=0;
+  defs.forEach(function(i){var it=state.items[i.k]||{};if(it.override&&it.hasSource!==false)on++;if(!hasSource(i.s))noSrc++;if(it.value!==''&&it.value!=null)filled++});
+  var h='';
+  h+='<div class="stat"><div class="v">'+defs.length+'</div><div class="l">配置项总数</div></div>';
+  h+='<div class="stat"><div class="v" style="color:#FF4D2D">'+on+'</div><div class="l">已临时覆盖（有源）</div></div>';
+  h+='<div class="stat"><div class="v">'+noSrc+'</div><div class="l">无源 · 仅手填</div></div>';
+  h+='<div class="stat"><div class="v" style="font-size:14px;padding-top:6px">'+esc(state.updatedAt||'尚未保存')+'</div><div class="l">最近保存 · 已填 '+filled+' 项</div></div>';
+  document.getElementById('stats').innerHTML=h;
+}
+function renderTable(){
+  var m=MODULES.filter(function(x){return x.id===cur})[0];
+  var h='';
+  m.items.forEach(function(i){
+    var it=getItem(i.k), src=hasSource(i.s);
+    var errId='err_'+i.k.replace(/[^a-zA-Z0-9]/g,'_');
+    h+='<tr>';
+    h+='<td><div class="font-semibold">'+esc(i.n)+'</div><div class="text-[10px] text-[#9AA1AE] mt-1">'+esc(i.k)+(i.shared?' · <span style="color:#D97626">'+esc(i.shared)+'</span>':'')+'</div>'+srcBadge(i.s)+'</td>';
+    h+='<td>'+(i.lock?'<span class="text-[11px] text-[#7A8290]">'+esc(it.period||i.p)+'</span><div class="text-[10px] text-[#B0B6C0]">存量类锁定</div>':'<select class="row-input" onchange="setPeriod(\''+i.k+'\',this.value)">'+PERIODS.map(function(p){return '<option'+(p===(it.period||i.p)?' selected':'')+'>'+p+'</option>'}).join('')+'</select>')+'</td>';
+    h+='<td><div class="text-[12px] text-[#3C4354]">'+esc(i.r)+'</div><div class="text-[10px] text-[#9AA1AE]">真实值 · 只读</div></td>';
+    h+='<td><input class="row-input" value="'+esc(it.value)+'" placeholder="'+(i.u==='文案'?'输入说明文案':'输入临时值')+'" oninput="setVal(\''+i.k+'\',this.value)"><div class="err" id="'+errId+'"></div>'+(i.why?'<div class="text-[10px] text-[#9AA1AE] mt-1">'+esc(i.why)+'</div>':'')+'</td>';
+    h+='<td><input class="row-input" value="'+esc(it.unit||i.u)+'" oninput="setUnit(\''+i.k+'\',this.value)"></td>';
+    h+='<td>'+(m.id==='top'?'<input class="row-input" value="'+esc(it.trendText||i.t||'')+'" placeholder="▲12.6%" oninput="setTrend(\''+i.k+'\',this.value)">':'<span class="text-[11px] text-[#B0B6C0]">—</span>')+'</td>';
+    h+='<td>'+(m.id==='top'?'<select class="row-input" onchange="setDir(\''+i.k+'\',this.value)"><option value="up"'+(it.trendDir==='up'?' selected':'')+'>▲ 上升</option><option value="dn"'+(it.trendDir==='dn'?' selected':'')+'>▼ 下降</option></select>':'<span class="text-[11px] text-[#B0B6C0]">—</span>')+'</td>';
+    h+='<td>'+(src?'<div class="sw'+(it.override?' on':'')+'" onclick="toggleOne(\''+i.k+'\')" title="开=手填值，关=真实值"></div><div class="text-[10px] text-[#9AA1AE] mt-1">'+(it.override?'手填生效':'真实值')+'</div>':'<span class="mk mk-e">仅手填</span><div class="text-[10px] text-[#9AA1AE] mt-1">无开关</div>')+'</td>';
+    h+='<td><button class="btn mini" onclick="resetOne(\''+i.k+'\')">重置</button></td>';
+    h+='</tr>';
+  });
+  document.getElementById('tbody').innerHTML=h;
+  document.getElementById('empty').style.display=m.items.length?'none':'block';
+}
+function srcBadge(s){
+  if(s==='无源') return '<span class="mk mk-e" style="margin-top:5px">无源 · 人工录入</span>';
+  return '<span class="mk mk-b" style="margin-top:5px">有源 · 系统数据</span>';
+}
+function pick(id){cur=id;renderNav();renderStats();renderTable();document.getElementById('jsonBox').style.display='none'}
+
+/* ============ 编辑动作 ============ */
+function mark(){dirty=true}
+function setVal(k,v){getItem(k).value=v;mark();renderStats()}
+function setUnit(k,v){getItem(k).unit=v;mark()}
+function setPeriod(k,v){getItem(k).period=v;mark()}
+function setTrend(k,v){getItem(k).trendText=v;mark()}
+function setDir(k,v){getItem(k).trendDir=v;mark()}
+function toggleOne(k){var it=getItem(k);if(!it.hasSource){toast('无源指标只能手填，无需覆盖开关');return}it.override=!it.override;mark();renderTable();renderStats()}
+function resetOne(k){var it=getItem(k);it.value='';it.override=it.hasSource?false:true;it.trendText='';it.trendDir='up';mark();renderTable();renderStats();toast('已重置该指标')}
+function addItem(){
+  var k=prompt('指标键（英文点号分隔，如 map.gateFlow）');if(!k)return;
+  if(def(k)){toast('该数据键已存在');return}
+  var n=prompt('指标名称');if(!n)return;
+  var u=prompt('单位','项')||'项';
+  var s=prompt('来源（有源 / 无源）','无源')||'无源';
+  var r=prompt('真实值（无源可填 —）','—')||'—';
+  var m=MODULES.filter(function(x){return x.id===cur})[0];
+  m.items.push({k:k,n:n,u:u,s:s,r:r,p:'近30天'});
+  getItem(k);renderAll();mark();toast('已添加：'+n+'（记得保存）');
+}
+
+/* ============ 校验与保存 ============ */
+function validate(){
+  var ok=true;
+  allDefs().forEach(function(i){
+    var it=state.items[i.k];if(!it||it.value===''||it.value==null)return;
+    var id='err_'+i.k.replace(/[^a-zA-Z0-9]/g,'_'),el=document.getElementById(id);
+    var msg='';
+    if(i.u==='文案'){ /* 文案不做数值校验 */ }
+    else{
+      var v=parseFloat(String(it.value).replace(/,/g,''));
+      if(isNaN(v)||v<0) msg='请输入 ≥0 的数字';
+      if((i.u==='%'||it.unit==='%')&&(isNaN(v)||v<0||v>100)) msg='百分比请输入 0–100';
+    }
+    if(el){el.textContent=msg;el.style.display=msg?'block':'none'}
+    if(msg)ok=false;
+  });
+  return ok;
+}
+function snapshotSummary(items){
+  var ch=[];Object.keys(items).forEach(function(k){var it=items[k];if(it.value!==''&&it.value!=null)ch.push(k)});
+  return '手填 '+ch.length+' 项'+(ch.length?'（'+ch.slice(0,3).join('、')+(ch.length>3?' 等':'')+'）':'');
+}
+function saveAll(){
+  if(!validate()){toast('存在非法值，请修正后再保存');return}
+  allDefs().forEach(function(i){var it=getItem(i.k);it.source=i.s;it.hasSource=hasSource(i.s);if(!it.hasSource)it.override=true});
+  state.history=state.history||[];
+  state.history.unshift({at:new Date().toLocaleString('zh-CN',{hour12:false}),by:state.updatedBy||'运营管理员',summary:snapshotSummary(state.items),snapshot:JSON.parse(JSON.stringify(state.items))});
+  if(state.history.length>20)state.history.length=20;
+  persist();renderAll();toast('已保存全部指标，大屏预览已更新');
+}
+function saveModule(){
+  if(!validate()){toast('存在非法值，请修正后再保存');return}
+  var m=MODULES.filter(function(x){return x.id===cur})[0];
+  m.items.forEach(function(i){var it=getItem(i.k);it.source=i.s;it.hasSource=hasSource(i.s);if(!it.hasSource)it.override=true});
+  state.history=state.history||[];
+  state.history.unshift({at:new Date().toLocaleString('zh-CN',{hour12:false}),by:state.updatedBy||'运营管理员',summary:'保存模块「'+m.name+'」 · '+snapshotSummary(state.items),snapshot:JSON.parse(JSON.stringify(state.items))});
+  if(state.history.length>20)state.history.length=20;
+  persist();renderAll();toast('已保存「'+m.name+'」');
+}
+function restoreReal(){
+  allDefs().forEach(function(i){var it=getItem(i.k);if(hasSource(i.s))it.override=false});
+  persist();renderAll();toast('已关闭全部有源指标的临时覆盖；无源指标仍显示手填值');
+}
+function clearAll(){
+  if(!confirm('确定清空全部手填值？该操作会保留最近一次保存记录，可恢复。'))return;
+  state.items={};load();persist();toast('已清空全部手填值');
+}
+
+/* ============ JSON 编辑 ============ */
+function toggleJson(){
+  var b=document.getElementById('jsonBox');
+  if(b.style.display==='none'){
+    var m=MODULES.filter(function(x){return x.id===cur})[0],o={};
+    m.items.forEach(function(i){o[i.k]=getItem(i.k)});
+    document.getElementById('jsonText').value=JSON.stringify(o,null,2);
+    b.style.display='block';
+  }else b.style.display='none';
+}
+function applyJson(){
+  try{
+    var o=JSON.parse(document.getElementById('jsonText').value),n=0;
+    Object.keys(o).forEach(function(k){if(state.items[k]){state.items[k]=o[k];n++}});
+    mark();renderAll();toast('已应用 '+n+' 项 JSON 配置（请保存）');
+  }catch(e){toast('JSON 格式有误，请检查后重试（表格未改动）')}
+}
+
+/* ============ 预览 ============ */
+function display(k){
+  var i=def(k);if(!i)return {v:'—',m:'—',cls:'mk-e'};
+  var it=state.items[k]||{};
+  if(it.hasSource===false||!hasSource(i.s)){
+    return {v:(it.value&&it.value!=='')?it.value:'—',m:'人工录入',cls:'mk-e'};
+  }
+  if(it.override&&it.value!==''&&it.value!=null) return {v:it.value,m:'临时手填',cls:'mk-manual'};
+  var tag='系统数据';
+  return {v:i.r,m:tag,cls:'mk-a'};
+}
+function openPreview(){document.getElementById('mask').classList.add('open');document.getElementById('previewDrawer').classList.add('open');renderPreview()}
+function closeDrawers(){document.getElementById('mask').classList.remove('open');document.getElementById('previewDrawer').classList.remove('open');document.getElementById('historyDrawer').classList.remove('open')}
+function renderPreview(){
+  var h='<div style="font-size:13px;color:#9FB3D9;margin-bottom:10px">大唐袜业数据中心 · 首屏模拟　<span style="float:right">数据截至 '+esc(state.updatedAt||'未保存')+'</span></div>';
+  h+='<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:14px">';
+  MODULES[0].items.forEach(function(i){var d=display(i.k),tr=(state.items[i.k]||{}).trendText||i.t||'',dir=(state.items[i.k]||{}).trendDir||'up';
+    h+='<div class="kpi"><div class="k-name">'+esc(i.n)+'</div><div class="k-val">'+esc(d.v)+'</div><div class="text-[10px] opacity-70">'+esc((state.items[i.k]||{}).unit||i.u)+'</div><div class="k-trend '+(dir==='up'?'up':'dn')+'">'+(dir==='up'?'▲':'▼')+esc(String(tr).replace(/^[▲▼]\s*/,''))+'</div><div style="margin-top:5px"><span class="mk '+d.cls+'" style="background:rgba(255,255,255,.14);color:#fff">'+d.m+'</span></div></div>';
+  });
+  h+='</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">';
+  var groups=[
+    ['产业专题 / 产业服务',['industry.enterpriseTotal','industry.aboveScale','industry.digitalFactory','chain.matchTotal','chain.checkinRate']],
+    ['智慧物业 / 园区地图',['property.shopRate','property.feeRate','property.workOrderRate','property.i105','map.i110']],
+    ['精品馆 / AI 智能',['brand.shopCount','brand.sales','brand.selfSales','ai.calls','ai.ask']]
+  ];
+  groups.forEach(function(g){
+    h+='<div><div style="font-size:12px;color:#7FA8E8;margin-bottom:8px">'+g[0]+'</div>';
+    g[1].forEach(function(k){var i=def(k),d=display(k);
+      h+='<div class="mini-card"><div style="display:flex;justify-content:space-between"><span>'+esc(i.n)+'</span><span class="mk '+d.cls+'">'+d.m+'</span></div><div style="font-size:17px;font-weight:700;margin-top:4px">'+esc(d.v)+' <span style="font-size:11px;color:#9AA1AE">'+esc((state.items[k]||{}).unit||i.u)+'</span></div></div>';
+    });
+    h+='</div>';
+  });
+  h+='</div><div style="margin-top:12px;font-size:11px;color:#7FA8E8">无源指标（累计交易额 / 累计销量 / 数字工厂 / 跨境 / 签单 / 智能体应用 / 收缴率 / 巡检完成率 / 原料市场 / 云仓 / 直播基地等 31 项）标「人工录入」，不冒充系统数据。</div>';
+  document.getElementById('previewBody').innerHTML=h;
+}
+
+/* ============ 记录 ============ */
+function openHistory(){document.getElementById('mask').classList.add('open');document.getElementById('historyDrawer').classList.add('open');renderHistory()}
+function renderHistory(){
+  var hs=state.history||[],h='';
+  if(!hs.length){document.getElementById('historyBody').innerHTML='<div class="text-center text-[#9AA1AE] py-10 text-[12px]">暂无配置记录，保存后生成</div>';return}
+  hs.forEach(function(x,idx){
+    h+='<div class="card p-3 mb-3"><div class="flex justify-between items-center"><div><div class="font-semibold text-[13px]">'+esc(x.at)+'　'+esc(x.by)+'</div><div class="text-[11px] text-[#7A8290] mt-1">'+esc(x.summary)+'</div></div><button class="btn mini" onclick="restoreHistory('+idx+')">恢复到该记录</button></div></div>';
+  });
+  document.getElementById('historyBody').innerHTML=h;
+}
+function restoreHistory(idx){
+  var x=(state.history||[])[idx];if(!x)return;
+  if(!confirm('确定恢复到 '+x.at+' 的配置？当前未保存的改动将丢失。'))return;
+  state.items=JSON.parse(JSON.stringify(x.snapshot));
+  persist();renderAll();closeDrawers();toast('已恢复该记录');
+}
+
+window.addEventListener('beforeunload',function(e){if(dirty){e.preventDefault();e.returnValue=''}});
+load();
+</script>
+<script src="../shared/page-prd.js"></script>
+<script src="../shared/op-guard.js"></script>
+</body>
+</html>
