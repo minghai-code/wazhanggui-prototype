@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F14 · 商家入驻与线上开店 · 页面 PRD</title><style>
+:root{--fg:#1F2430;--muted:#64748B;--line:#E9EDF3}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 32px 90px;background:#fff;color:var(--fg);
+ font:14px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+h1{font-size:20px;margin:0 0 6px}
+h2{font-size:17px;margin:34px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 10px}
+h4{font-size:14px;margin:18px 0 8px;color:#334155}
+p{margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#F8FAFC;font-weight:700}
+tr:nth-child(even) td{background:#FCFDFE}
+code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px;
+ font-family:ui-monospace,Menlo,Consolas,monospace;color:#B91C1C}
+pre.code{background:#0F172A;color:#E2E8F0;padding:14px 16px;border-radius:10px;overflow:auto;font-size:12px}
+pre.code code{background:none;color:inherit;padding:0}
+blockquote{margin:10px 0;padding:10px 14px;background:#EFF6FF;border-left:3px solid #60A5FA;
+ border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:3px 0}
+hr{border:0;border-top:1px dashed var(--line);margin:22px 0}
+a{color:#2563EB;text-decoration:none}
+.meta{font-size:12px;color:var(--muted);margin:0 0 20px}
+.vtitle{font-size:18px;font-weight:800;margin:0 0 4px}
+details.fam{margin:12px 0 20px;border:1px solid var(--line);border-radius:10px;background:#F8FAFC;padding:0 14px}
+details.fam summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:700;color:#334155}
+details.fam[open]{padding-bottom:10px}
+.vnav{display:flex;justify-content:space-between;margin-top:34px;padding-top:14px;border-top:1px dashed var(--line);font-size:13px}
+</style></head><body>
+<div class="meta">由 <code>mai-APP/prd/F14-商家入驻与线上开店.md</code> 生成，勿手改；改文档请改 md 后重跑 build-prd。</div>
+<h1>F14 · 商家入驻与线上开店</h1>
+<blockquote><strong>依据</strong>：外采电商「商家入驻-个人 / -企业」截图 12 张（2026-11-25，<code>ziliao/外采电商截图/</code>）+ 业务删改清单（2026-11-26 第 1 次）；分册口径：<code>开发PRD/买家端app分册PRD/M08-个人中心.md</code> <strong>v1.1 变更块</strong> / §6.6–6.7、BR-7c / BR-7d。 <strong>范围</strong>：买家端 2 页——<code>merchant-open-shop.html</code>（<strong>统一申请页</strong>）、<code>merchant-join.html</code>（兼容别名，自动跳转）。 <strong>决策</strong>：<code>harness/reviews/2026-11-26-商家入驻-决策卡.md</code>（D-45~D-53）｜场景：<code>harness/scenarios/2026-11-26-商家入驻与线上开店.md</code>。 本文件是两页页面说明的唯一源；<code>_views/</code> 由 <code>tools/build-prd.mjs --views</code> 生成，勿手改。</blockquote>
+<hr>
+<h2 id="p0">0. 族通用说明</h2>
+<h3>0.1 这族解决什么问题</h3>
+<p>买家端同时有「我的 → 申请线上开店」和「大唐袜业城 → 商家入驻 banner」两个入口，它们其实是<strong>同一件事</strong>：在买家端打开商户端的线上开店注册流程。过去两入口指向两页、两套字段，现在统一为一页两套分支（个人 / 企业），避免字段口径分裂。</p>
+<h3>0.2 入口矩阵</h3>
+<table><thead><tr><th>#</th><th>入口元素</th><th>所在页面</th><th>目标页</th><th>状态</th></tr></thead><tbody><tr><td>E1</td><td>「申请线上开店」</td><td><code>mine.html</code> 商家服务区</td><td><code>merchant-open-shop.html</code></td><td>✅</td></tr><tr><td>E2</td><td>「立即申请入驻」banner</td><td><code>market-socks.html</code> 线上/线下视图</td><td><code>merchant-open-shop.html</code>（2026-11-26 由别名改指）</td><td>✅</td></tr><tr><td>E3</td><td>「申请入驻」</td><td><code>material-intro.html</code> 入驻引导</td><td><code>merchant-open-shop.html</code></td><td>✅</td></tr><tr><td>E4</td><td>意图「开店 / 入驻」入口卡</td><td><code>ai-assistant.html</code></td><td><code>merchant-open-shop.html</code></td><td>✅</td></tr><tr><td>E5</td><td>历史外链 / 书签</td><td>任意</td><td><code>merchant-join.html</code> → 兼容别名自动跳统一页</td><td>✅</td></tr></tbody></table>
+<h3>0.3 端间落点</h3>
+<table><thead><tr><th>端</th><th>页面</th><th>本次动作</th></tr></thead><tbody><tr><td>买家端</td><td><code>merchant-open-shop.html</code></td><td>本轮重构（代码 + 本页 PRD）</td></tr><tr><td>商户端</td><td><code>shanghu-store-apply.html</code>（申请线上开店）</td><td><strong>只写待办</strong> <code>shanghu-APP/移动端原型修改待办.md</code> <strong>#90</strong>，字段与本页一致</td></tr><tr><td>运营端</td><td><code>mall-shop-list.html</code> →「新增店铺」抽屉</td><td><strong>只写待办</strong> <code>yunying-PC/原型修改待办.md</code> <strong>Y-43</strong>，字段与本页一致</td></tr></tbody></table>
+<h3>0.4 术语与禁用词</h3>
+<table><thead><tr><th>术语</th><th>含义</th></tr></thead><tbody><tr><td>商家入驻</td><td>本族统一流程名 = 线上开店申请；不再等于「注册账号」</td></tr><tr><td>普通店铺 / 品牌店铺</td><td>申请端仅此两值；「自营店铺」由运营端创建，申请端不出现</td></tr><tr><td>关联线下档口</td><td>系统按姓名 + 身份证只读识别，用户不可手填</td></tr></tbody></table>
+<p>禁止在页面出现：居住地址、出生日期、证件有效期、结算账户、开户银行、开户支行、银行卡号、对公银行账户、开户许可证（企业）、常用邮箱（企业）。</p>
+<hr>
+<h2 id="p1">1. 商家入驻 · 申请线上开店 <code>merchant-open-shop.html</code></h2>
+<h3>1.1 页面说明</h3>
+<table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>页面定位</td><td>买家端内的商户端线上开店注册入口；先选主体类型，再走个人 4 步 / 企业 5 步</td></tr><tr><td>进入</td><td>E1~E4；已有在途申请时直接回显「待审核」并拦截重复提交</td></tr><tr><td>退出</td><td>顶部返回 → <code>mine.html</code>（从 banner 进入时返回来源页由浏览器历史承担）</td></tr><tr><td>页内子视图</td><td>无（步骤切换为同一页面板）</td></tr></tbody></table>
+<h3>1.2 页面结构</h3>
+<table><thead><tr><th>区块</th><th>内容</th></tr></thead><tbody><tr><td>头部</td><td>返回 + 标题「商家入驻 · 申请线上开店」+ 副标题「与商户端 App 同一账号体系」</td></tr><tr><td>类型选择</td><td>两张卡「个人入驻 / 企业入驻」，点选后进入对应步骤流</td></tr><tr><td>步骤条</td><td>个人 4 节点 / 企业 5 节点，已完成打勾、当前高亮</td></tr><tr><td>表单区</td><td>按步骤渲染（见 §1.3）</td></tr><tr><td>状态区</td><td>审核及公示 / 完成入驻两个终态面板</td></tr><tr><td>底部</td><td>协议勾选 + 「下一步 / 提交申请」按钮 + 资料仅用于审核提示</td></tr></tbody></table>
+<h3>1.3 字段规格（唯一源，端间同口径）</h3>
+<table><thead><tr><th>步骤</th><th>分组</th><th>字段</th><th>必填</th><th>规则</th></tr></thead><tbody><tr><td>个人① 个人信息</td><td>主体</td><td>主体类型</td><td>是</td><td>只读「个人」</td></tr><tr><td>个人①</td><td>主体</td><td>姓名</td><td>是</td><td>身份证二要素；用于档口识别</td></tr><tr><td>个人①</td><td>主体</td><td>性别</td><td>自动</td><td>身份证第 17 位奇男偶女，不手填</td></tr><tr><td>个人①</td><td>主体</td><td>身份证号</td><td>是</td><td>18 位；公示时脱敏</td></tr><tr><td>个人①</td><td>主体</td><td>证件类型</td><td>—</td><td>锁死「身份证」，无其他选项</td></tr><tr><td>个人①</td><td>主体</td><td>身份证人像面 / 国徽面</td><td>是</td><td>上传占位，可点</td></tr><tr><td>企业① 企业信息</td><td>主体</td><td>上传工商营业执照</td><td>是</td><td>页首上传 → OCR 回填企业名称 / 统一社会信用代码 / 经营范围 / 注册地址 / 详细地址 / 营业期限，回填后可改不可空</td></tr><tr><td>企业①</td><td>主体</td><td>企业名称 / 注册地址 / 详细地址 / 经营范围 / 统一社会信用代码 / 营业期限</td><td>是</td><td>营业期限支持「区间有效 / 长期」；<strong>保留</strong>（属营业执照，不是「证件有效期」）</td></tr><tr><td>企业② 法定代表人</td><td>主体</td><td>姓名 / 性别 / 证件类型 / 身份证号 / 身份证正反面</td><td>是</td><td>与个人①同规则；<strong>无居住地址 / 出生日期 / 证件有效期</strong></td></tr><tr><td>②③ 经营信息</td><td>联系人</td><td>联系人姓名 / 联系人手机</td><td>是</td><td>手机 11 位；<strong>该手机号即商户端登录账号</strong>，审核通过后用它在「袜掌柜商户端」App 登录。字段下方固定提示此规则，避免用户误认为是普通联系电话</td></tr><tr><td>②③</td><td>联系人</td><td>常用邮箱</td><td>个人否 / 企业删</td><td>个人保留但非必填；企业整字段不出现</td></tr><tr><td>②③</td><td>商户</td><td>商户名称 / 客服电话 / 经营地址 / 详细地址</td><td>是</td><td>企业名称不自动覆盖商户名称</td></tr><tr><td>②③</td><td>门店</td><td>门店名称 / 联系电话</td><td>是</td><td>—</td></tr><tr><td>②③</td><td>门店</td><td>门店简介 / 补充信息</td><td>否</td><td>—</td></tr><tr><td>②③</td><td>门店</td><td>门店 Logo</td><td>个人否 / 企业是</td><td>沿用外采必填性</td></tr><tr><td>②③</td><td>平台</td><td><strong>主营品类</strong></td><td>是（≥1）</td><td>品类字典启用项；审核通过写入店铺属性，决定袜子 / 原料市场归属</td></tr><tr><td>②③</td><td>平台</td><td><strong>关联线下档口</strong></td><td>只读</td><td>姓名 + 身份证查台账；命中回显编号/位置/面积/租期，未命中黄标提示、不阻断</td></tr><tr><td>②③</td><td>平台</td><td><strong>店铺类型</strong></td><td>是</td><td>普通店铺 / 品牌店铺</td></tr><tr><td>②③</td><td>平台</td><td>品牌资质证明</td><td>品牌店必填</td><td>商标注册证或品牌授权书二选一 + 证书编号 + 有效期至，≤3 张；与 <code>mall-shop-list.html</code> 同口径</td></tr><tr><td>②③</td><td>协议</td><td>线上开店协议 + 隐私政策</td><td>是</td><td>必勾选</td></tr></tbody></table>
+<p><strong>明确删除</strong>：居住地址、出生日期、证件有效期、手填性别、非身份证证件类型、结算账户整块（含企业开户许可证）、企业常用邮箱。</p>
+<h3>1.4 交互规则</h3>
+<table><thead><tr><th>元素</th><th>显示条件</th><th>点击后</th></tr></thead><tbody><tr><td>个人入驻 / 企业入驻卡</td><td>类型未选</td><td>选中并渲染 4 / 5 节点步骤条与 Step1 表单</td></tr><tr><td>上传工商营业执照</td><td>企业 Step1</td><td>toast「选择工商营业执照」→ 模拟 OCR 回填并 toast「已识别并填充 6 项，请核对」</td></tr><tr><td>身份证号输入</td><td>个人① / 企业②</td><td>失焦且满 18 位 → 自动写入性别；校验不通过提示「请输入正确的 18 位身份证号」</td></tr><tr><td>主营品类标签</td><td>经营信息</td><td>多选切换，至少 1 项</td></tr><tr><td>关联线下档口「重新识别」</td><td>始终</td><td>toast「已按姓名 + 身份证重新查询」+ 命中/未命中结果同步</td></tr><tr><td>（演示）切换命中/未命中</td><td>始终</td><td>切换档口只读卡两种状态</td></tr><tr><td>店铺类型切「品牌店铺」</td><td>始终</td><td>展开品牌资质证明区（未上传时「提交申请」拦截）</td></tr><tr><td>下一步</td><td>每步</td><td>校验本步必填，通过后切下一步并滚顶</td></tr><tr><td>提交申请</td><td>最后一步</td><td>校验全部必填 + 在途去重 → 申请编号 + 进入「审核及公示」</td></tr><tr><td>模拟通过 / 模拟驳回</td><td>审核及公示</td><td>进入完成入驻 / 驳回原因面板</td></tr><tr><td>修改后重新提交</td><td>已驳回</td><td>清在途标记、回到经营信息可编辑状态</td></tr></tbody></table>
+<h3>1.5 状态与异常</h3>
+<table><thead><tr><th>场景</th><th>处理</th><th>提示文案</th></tr></thead><tbody><tr><td>同一身份证在途申请</td><td>拦截提交</td><td>您有一笔在途申请（{申请编号}）正在审核，请勿重复提交</td></tr><tr><td>未命中线下档口</td><td>黄标 + 说明，不阻断</td><td>系统未查询到您当前有关联档口信息（不影响提交）</td></tr><tr><td>品牌店铺未传资质 / 资质过期</td><td>拦截提交</td><td>品牌店铺需上传有效商标注册证或品牌授权书</td></tr><tr><td>身份证号格式错误</td><td>拦截本步</td><td>请输入正确的 18 位身份证号</td></tr><tr><td>常用邮箱未填（个人）</td><td>不拦截</td><td>—</td></tr><tr><td>驳回</td><td>原因 + 30 天内重提</td><td>材料不齐，请在 30 天内修改后重新提交</td></tr></tbody></table>
+<blockquote><strong>状态持久化（2026-11-26 与商户端 #74 同源）</strong>：两端共用同一组本地键 <code>shopApplyPending</code>（在途申请号）、<code>shopApplyStatus</code>（<code>pending</code> / <code>reject</code> / <code>done</code>）、<code>shopApplyData</code>（展示快照：<code>type</code> / <code>applyNo</code> / <code>shopNo</code> / <code>at</code> / <code>idno</code> / <code>companyName</code> / <code>phone</code> / <code>storeName</code> / <code>cats</code> / <code>shopType</code> / <code>shopHit</code> 等），字段名与商户端 <code>shanghu-store-apply.html</code> 逐字一致。提交写 pending + 快照；模拟通过删在途并写 <code>done</code>；模拟驳回写 <code>reject</code>；重提清在途与状态回可编辑步；刷新按状态 + 快照恢复到审核 / 驳回 / 完成三态，不回到空表单。旧键 <code>mShopApplyPending</code>、<code>shShopApplyPending</code> 等进入页面时清理。</blockquote>
+<h3>1.6 端间协同</h3>
+<table><thead><tr><th>项</th><th>买家端</th><th>商户端（待办 #90）</th><th>运营端（待办 Y-43）</th></tr></thead><tbody><tr><td>主体类型</td><td>个人 / 企业</td><td>同</td><td>审核列表展示</td></tr><tr><td>营业执照 OCR</td><td>上传并回填</td><td>同</td><td>审核时核对原件</td></tr><tr><td>主营品类</td><td>多选 ≥1</td><td>同</td><td>审核通过后写入店铺</td></tr><tr><td>店铺类型 / 品牌资质</td><td>普通 / 品牌 + 二选一证明</td><td>同</td><td>新增店铺抽屉同字段；过期降级普通、下架品牌馆</td></tr><tr><td>档口识别</td><td>只读回显</td><td>同</td><td>台账来源 02</td></tr></tbody></table>
+<h3>1.7 验收标准</h3>
+<table><thead><tr><th>#</th><th>前置</th><th>操作</th><th>预期</th><th>优先级</th></tr></thead><tbody><tr><td>AC-01</td><td>—</td><td>从「我的」与 banner 分别进入</td><td>都到 <code>merchant-open-shop.html</code>，凡不再出现手机号/验证码/密码</td><td>P0</td></tr><tr><td>AC-02</td><td>选个人</td><td>走完 4 步</td><td>无居住地址 / 出生日期 / 证件有效期 / 手填性别 / 结算账户；邮箱非必填</td><td>P0</td></tr><tr><td>AC-03</td><td>选企业</td><td>走完 5 步</td><td>页首营业执照上传后回填 6 项；无法人居住地址 / 出生日期 / 证件有效期 / 邮箱 / 结算账户</td><td>P0</td></tr><tr><td>AC-04</td><td>填写经营信息</td><td>不选主营品类直接提交</td><td>拦截「请至少选择一个主营品类」</td><td>P0</td></tr><tr><td>AC-05</td><td>店铺类型选品牌店铺</td><td>不传资质直接提交</td><td>拦截「品牌店铺需上传有效商标注册证或品牌授权书」</td><td>P0</td></tr><tr><td>AC-06</td><td>未命中档口</td><td>提交申请</td><td>成功进入审核及公示，不被档口阻断</td><td>P1</td></tr><tr><td>AC-07</td><td>提交成功</td><td>模拟通过</td><td>完成入驻页出现申请编号、店铺编号、去商户端提示</td><td>P1</td></tr><tr><td>AC-08</td><td>旧链接</td><td>打开 <code>merchant-join.html</code></td><td>提示已并入并自动跳统一页</td><td>P2</td></tr><tr><td>AC-10</td><td>经营信息</td><td>看「联系人手机」字段下方</td><td>有固定提示「该手机号即商户端登录账号：审核通过后，用它在「袜掌柜商户端」App 登录……」，用户能区分它不只是联系电话</td><td>P1</td></tr></tbody></table>
+<hr>
+<h2 id="p2">2. 兼容别名 <code>merchant-join.html</code></h2>
+<h3>2.1 页面说明</h3>
+<table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>定位</td><td>历史外链兼容页，<strong>不再承载表单</strong>；打开即提示「商家入驻入口已合并到申请线上开店」并自动跳 <code>merchant-open-shop.html</code></td></tr><tr><td>交互</td><td>仅一个「立即前往」按钮（真跳转），无表单、无协议勾选</td></tr><tr><td>不做</td><td>不再收手机号 / 验证码 / 密码 / 实名信息；不再出现注册成功弹窗</td></tr></tbody></table>
+<h3>2.2 验收</h3>
+<table><thead><tr><th>#</th><th>操作</th><th>预期</th></tr></thead><tbody><tr><td>AC-09</td><td>打开别名页</td><td>1.5 秒内自动跳转统一页；也可点「立即前往」立即跳转</td></tr></tbody></table>
+</body></html>

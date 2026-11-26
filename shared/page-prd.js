@@ -168,6 +168,9 @@
     'mai-APP/material-group-buy-create.html': ['_views/F05-原料市场-p6', '', '发起大宗集采'],
     'mai-APP/material-group-buy-join.html':   ['_views/F05-原料市场-p6', '', '集采详情'],
 
+    'mai-APP/merchant-open-shop.html': ['_views/F14-商家入驻与线上开店-p1', '', '商家入驻·申请线上开店'],
+    'mai-APP/merchant-join.html':      ['_views/F14-商家入驻与线上开店-p2', '', '入驻入口兼容别名'],
+
     'mai-APP/industry-services.html': ['_views/F09-产业链服务-p1', '', '产业链服务聚合'],
     'mai-APP/finance-service.html':   ['_views/F09-产业链服务-p2', '', '金融服务撮合'],
     'mai-APP/recruit-service.html':   ['_views/F09-产业链服务-p3', '', '人才招聘'],
