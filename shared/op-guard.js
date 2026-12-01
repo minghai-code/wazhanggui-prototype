@@ -46,7 +46,7 @@
     'expo-schedule-manage.html': [{ re: /发布|保存|删除|添加|通知/, perm: 'write' }],
     'expo-checkin.html':         [{ re: /补签|补录|撤销|标记|导出/, perm: 'write' }],
     'expo-material.html':        [{ re: /上传|上架|下架|审核|删除/, perm: 'write' }],
-    'expo-archive.html':         [{ re: /生成|导出|复制|编辑/, perm: 'audit' }],
+    'expo-archive.html':         [{ re: /生成|导出|复制|编辑|发布|修订|保存|重新取数|放弃/, perm: 'audit' }],
 
     'property-repair.html':     [{ re: /驳回|改派/, perm: 'audit' }],
     'property-request.html':    [{ re: /审核|驳回/, perm: 'audit' }],

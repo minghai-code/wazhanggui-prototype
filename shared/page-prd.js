@@ -125,6 +125,8 @@
     'mai-APP/expo-visitor-apply.html':['_views/F11-袜博会-p5', '', '参观登记'],
     'mai-APP/expo-materials.html':    ['_views/F11-袜博会-p6', '', '资料下载'],
     'mai-APP/expo-booth-apply.html':  ['_views/F11-袜博会-p7', '', '展位申请'],
+    'mai-APP/expo-archive-report.html':['_views/F11-袜博会-p10', '', '往届回顾报告详情'],
+    'mai-APP/expo-current-review.html':['_views/F11-袜博会-p11', '', '当届回顾（已结束态）'],
 
     'mai-APP/product-filter.html':    ['_views/F02-市场与找货-p1', '', '商品列表'],
     'mai-APP/product-detail.html':    ['_views/F02-市场与找货-p2', '', '商品详情'],
