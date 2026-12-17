@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>消息中心 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / <a href="mine.html">个人中心</a> / 消息中心</div>
+<div class="page-head"><div><h1>消息中心</h1><p>系统 / 订单 / 活动 / 公告四类消息，支持已读与批量管理</p></div><div><button class="btn btn-ghost" onclick="doToggleSubPanel()">订阅设置</button>　<button class="btn btn-primary" onclick="doMarkAll()">全部已读</button></div></div>
+<div class="card"><div id="tabs" style="display:flex;gap:8px;margin-bottom:14px"></div><div id="subPanel" style="display:none;margin-bottom:14px;padding:12px;background:#FBFAFF;border-radius:8px"></div><table class="table"><thead><tr><th style="width:40px">选择</th><th>类型</th><th>标题 / 摘要</th><th>时间</th><th>状态</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table><div style="margin-top:12px"><button class="btn btn-ghost" onclick="doBatchRead()">批量已读</button>　<button class="btn btn-ghost" onclick="doBatchDelete()">批量删除</button></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-study.js"></script><script src="pc-expo.js"></script><script src="pc-user.js"></script>
+<script>
+
+var msgTab='all';
+var LABEL={system:'系统通知',order:'订单消息',activity:'活动消息',notice:'公告通知'};
+function setMsgTab(t){msgTab=t;render()}
+function doMarkAll(){markAllPcRead();render()}
+function doToggleSubPanel(){var p=document.getElementById('subPanel');p.style.display=p.style.display==='block'?'none':'block';renderSubs()}
+function doToggleSub(t){togglePcMsgSub(t);renderSubs()}
+function doBatchRead(){var ids=[].slice.call(document.querySelectorAll('.msg-check:checked')).map(function(e){return e.value});var a=getPcMessages();a.forEach(function(m){if(ids.indexOf(m.id)>=0)m.unread=false});savePcMessages(a);render()}
+function doBatchDelete(){var ids=[].slice.call(document.querySelectorAll('.msg-check:checked')).map(function(e){return e.value});deletePcMessages(ids);render()}
+function renderSubs(){var s=getPcMsgSubs();document.getElementById('subPanel').innerHTML=Object.keys(LABEL).map(function(k){return '<label style="margin-right:18px;font-size:12px"><input type="checkbox" '+(s[k]?'checked':'')+' onchange="doToggleSub(\''+k+'\')"> '+LABEL[k]+'</label>'}).join('')}
+function render(){
+  document.getElementById('tabs').innerHTML=['all','system','order','activity','notice'].map(function(t){return '<button class="btn '+(msgTab===t?'btn-primary':'btn-ghost')+'" style="padding:6px 14px" onclick="setMsgTab(\''+t+'\')">'+(t==='all'?'全部':LABEL[t])+'</button>'}).join('');
+  var list=getPcMessages().filter(function(m){return msgTab==='all'||m.type===msgTab});
+  document.getElementById('rows').innerHTML=list.length?list.map(function(m){return '<tr><td><input type="checkbox" class="msg-check" value="'+m.id+'"></td><td><span class="tag tag-blue">'+LABEL[m.type]+'</span></td><td><a href="'+m.link+'"><b>'+m.title+'</b></a><div class="muted" style="font-size:11px;margin-top:4px">'+m.summary+'</div></td><td class="muted">'+m.time+'</td><td>'+(m.unread?'<span class="tag tag-red">未读</span>':'<span class="tag">已读</span>')+'</td><td><button class="btn btn-ghost" style="padding:5px 10px" onclick="markPcMsgRead(\''+m.id+'\');render()">标已读</button></td></tr>'}).join(''):'<tr><td colspan="6" class="empty">暂无消息</td></tr>';
+}
+render();renderSubs();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc3"></script>
+</body></html>

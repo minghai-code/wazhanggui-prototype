@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>视频看货 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li class="active"><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="page-head" style="margin-top:16px"><div><h1>视频看货</h1><p>工厂实拍与产品视频 · 支持搜索、筛选、沉浸式播放与互动</p></div></div>
+<div class="card" style="padding:14px 18px">
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <input class="input" id="fltKw" placeholder="搜索视频标题 / 描述 / 商家" style="width:240px" oninput="onFilter()">
+    <select class="input" id="fltSort" style="width:140px" onchange="onFilter()"><option value="all">综合排序</option><option value="new">最新</option><option value="plays">播放最多</option><option value="favs">收藏最多</option></select>
+    <button class="btn btn-ghost" id="btnPick" onclick="togglePick()">精选推荐</button>
+    <span class="muted" style="font-size:12px" id="fltCount"></span>
+    <a class="btn btn-ghost" href="favorites.html">我的收藏</a>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="chips"></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px" id="list"></div>
+<div style="text-align:center;margin:18px 0"><button class="btn btn-ghost" id="moreBtn" onclick="loadMore()">加载更多</button></div>
+
+<!-- 播放弹层 -->
+<div id="feedModal" style="display:none;position:fixed;inset:0;background:rgba(10,12,20,.82);z-index:2000;align-items:center;justify-content:center">
+  <div style="display:flex;gap:18px;max-width:1100px;width:92%;background:#14161f;border-radius:14px;overflow:hidden;color:#fff">
+    <div style="flex:1;position:relative;background:#000;min-height:420px" id="feedMedia"></div>
+    <div style="width:360px;padding:20px;display:flex;flex-direction:column;gap:12px" id="feedInfo"></div>
+  </div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var FEED=[{"img":"sock_01","title":"防臭透气商务男袜工厂直供","desc":"车间实拍：精梳棉+银离子抗菌，10双装现货，支持代发贴牌","shop":"大唐自有品牌旗舰店","verified":true,"color":"#FF4D2D","dur":"00:32","pick":true,"days":2,"plays":23400,"likes":2340,"shares":342,"favs":1860,"goods":{"cat":"男袜","img":"sock_03","name":"精梳棉商务男袜 透气防臭 中筒袜 10双装","price":"3.50","unit":"双","spec":"黑/藏青/深灰 · 39-44 · 100双起批","to":"product-detail.html?id=P001"}},{"img":"sock_02","title":"纯棉抗菌袜生产线实拍","desc":"从织造到定型全流程实拍，银离子抗菌率 99% 检测报告见店铺资质","shop":"大唐自有品牌旗舰店","verified":true,"color":"#FF4D2D","dur":"01:20","pick":false,"days":5,"plays":16200,"likes":1620,"shares":210,"favs":1120,"goods":{"cat":"男袜","img":"sock_02","name":"100%精梳棉抗菌中筒袜（银离子）","price":"4.20","unit":"双","spec":"白/浅灰 · 39-44 · 200双起批","to":"product-detail.html?id=P002"}},{"img":"sock_03","title":"婴儿袜A类标准车间","desc":"A类婴幼儿标准，无骨缝工艺，可来样定制图案","shop":"萌宝袜业工厂","verified":false,"color":"#FF8A4C","dur":"00:55","pick":false,"days":9,"plays":9800,"likes":980,"shares":96,"favs":760,"goods":{"cat":"婴童袜","img":"sock_03","name":"婴儿A类纯棉无骨缝袜（0-3岁）","price":"2.80","unit":"双","spec":"粉/黄/蓝 · 5码 · 50双起批","to":"product-detail.html?id=P004"}},{"img":"sock_04","title":"运动袜压力测试全过程","desc":"5万次耐磨 + 300% 拉伸测试，毛巾底减震结构","shop":"动力袜业工厂","verified":false,"color":"#3B82F6","dur":"01:45","pick":false,"days":3,"plays":12600,"likes":1260,"shares":154,"favs":940,"goods":{"cat":"运动袜","img":"sock_04","name":"专业跑步毛巾底运动袜（减震加压）","price":"5.60","unit":"双","spec":"黑/白 · 39-45 · 100双起批","to":"product-detail.html?id=P003"}},{"img":"sock_05","title":"花色提花袜工艺展示","desc":"电脑提花机 168 针，单双独立配色，支持小单快反","shop":"锦绣袜业工坊","verified":false,"color":"#8B5CF6","dur":"00:38","pick":false,"days":14,"plays":7600,"likes":742,"shares":64,"favs":520,"goods":{"cat":"女袜","img":"sock_05","name":"提花复古格纹中筒袜（女款）","price":"3.20","unit":"双","spec":"4色可选 · 35-40 · 100双起批","to":"product-detail.html?id=P006"}},{"img":"sock_06","title":"女士花色棉袜生产全过程","desc":"薄款船袜，精梳棉 + 氨纶包覆纱，不掉跟不起球","shop":"大唐自有品牌旗舰店","verified":true,"color":"#FF4D2D","dur":"01:15","pick":true,"days":1,"plays":18200,"likes":1820,"shares":268,"favs":1420,"goods":{"cat":"女袜","img":"sock_06","name":"女士纯棉薄款船袜 5双装","price":"2.60","unit":"双","spec":"肤色/黑/白 · 35-40 · 100双起批","to":"product-detail.html?id=P007"}},{"img":"scene_01","title":"袜业工厂全景巡礼","desc":"从棉纱进厂到成品出库，一条视频看懂大唐袜业产业链","shop":"袜掌柜官方","verified":true,"color":"#0EA5E9","dur":"03:20","pick":true,"days":6,"plays":45200,"likes":4520,"shares":886,"favs":3240,"goods":null,"fallback":{"label":"该视频未关联商品 · 去逛袜子市场","btn":"逛市场","to":"market-socks.html"}},{"img":"scene_03","title":"走进大唐袜业城","desc":"线下 8 层市场实景，2600+ 档口，买菜顺便看厂","shop":"大唐袜业城官方","verified":false,"color":"#10B981","dur":"02:30","pick":false,"days":11,"plays":56800,"likes":5680,"shares":1620,"favs":2860,"goods":null,"fallback":{"label":"该视频未关联商品 · 去逛原料市场","btn":"逛原料","to":"market-material.html"}},{"img":"sock_07","title":"精梳棉纱开箱验货","desc":"32支精梳棉纱，条干均匀，一吨起发，可提供检测报告","shop":"恒源棉纱直营","verified":true,"color":"#F59E0B","dur":"00:48","pick":false,"days":4,"plays":6400,"likes":610,"shares":42,"favs":480,"goods":{"cat":"原料纱线","img":"sock_08","name":"32支精梳棉纱（针织用）","price":"21.80","unit":"公斤","spec":"本白 · 25kg/包 · 1吨起批","to":"product-detail.html?id=P008"}},{"img":"sock_08","title":"氨纶包覆纱拉伸测试","desc":"包覆均匀不起毛，弹性回复率 95% 以上","shop":"恒源棉纱直营","verified":true,"color":"#F59E0B","dur":"00:41","pick":false,"days":8,"plays":5200,"likes":498,"shares":36,"favs":390,"goods":{"cat":"原料纱线","img":"sock_08","name":"氨纶包覆纱 4075（袜用）","price":"28.50","unit":"公斤","spec":"白/黑 · 20kg/箱 · 500kg起批","to":"product-detail.html?id=P009"}},{"img":"scene_04","title":"袜机车间 24 小时运转","desc":"168 针电脑袜机 60 台，日产 3 万双，可代工","shop":"诸暨织造代工","verified":false,"color":"#6366F1","dur":"01:52","pick":false,"days":16,"plays":8800,"likes":760,"shares":74,"favs":610,"goods":{"cat":"袜机设备","img":"scene_04","name":"168针电脑提花袜机（二手九成新）","price":"3.60","unit":"万元","spec":"单针筒 · 3.5寸 · 含安装调试","to":"product-detail.html?id=P010"}},{"img":"scene_05","title":"袜子包装线是怎么跑的","desc":"自动折袜套标 + 塑封，支持吊牌与彩盒定制","shop":"宏达包装辅料","verified":false,"color":"#14B8A6","dur":"00:57","pick":false,"days":7,"plays":4300,"likes":392,"shares":28,"favs":330,"goods":{"cat":"包装辅料","img":"scene_05","name":"袜子通用彩盒（可印LOGO）","price":"0.85","unit":"个","spec":"1000个起订 · 5色可选","to":"product-detail.html?id=P011"}},{"img":"sock_09","title":"秋冬加厚毛圈袜上新","desc":"380g 加厚毛圈，蓄热不掉毛，北方市场走量款","shop":"大唐自有品牌旗舰店","verified":true,"color":"#FF4D2D","dur":"00:44","pick":false,"days":2,"plays":11300,"likes":1080,"shares":118,"favs":820,"goods":{"cat":"男袜","img":"sock_09","name":"秋冬加厚毛圈中筒袜（380g）","price":"4.60","unit":"双","spec":"深灰/黑 · 39-44 · 100双起批","to":"product-detail.html?id=P012"}},{"img":"sock_01","title":"无骨缝头工艺对比","desc":"传统缝头 vs 无骨缝头，上脚对比一目了然","shop":"萌宝袜业工厂","verified":false,"color":"#FF8A4C","dur":"00:50","pick":false,"days":12,"plays":6900,"likes":640,"shares":52,"favs":410,"goods":{"cat":"婴童袜","img":"sock_01","name":"婴童无骨缝头薄款袜（2双装体验）","price":"3.10","unit":"双","spec":"混色 · 3码 · 100双起批","to":"product-detail.html?id=P013"}},{"img":"sock_02","title":"女袜礼盒装打样实录","desc":"5 双礼盒，烫金腰封，节日团购可定制","shop":"锦绣袜业工坊","verified":false,"color":"#8B5CF6","dur":"01:02","pick":true,"days":3,"plays":10400,"likes":960,"shares":146,"favs":1200,"goods":{"cat":"女袜","img":"sock_02","name":"女士棉袜礼盒 5 双装（可定制腰封）","price":"18.80","unit":"盒","spec":"3色 · 200盒起批","to":"product-detail.html?id=P014"}},{"img":"scene_06","title":"仓库发货现场：当日单当日发","desc":"现货 30 万双，17 点前下单当日发出","shop":"动力袜业工厂","verified":false,"color":"#3B82F6","dur":"00:35","pick":false,"days":19,"plays":5400,"likes":470,"shares":38,"favs":290,"goods":{"cat":"运动袜","img":"scene_06","name":"运动船袜（现货混码装）","price":"2.20","unit":"双","spec":"混色 · 35-44 · 300双起批","to":"product-detail.html?id=P015"}},{"img":"scene_07","title":"染料助剂配色间","desc":"活性染料配色，色差 ΔE<1，支持来色卡打样","shop":"恒源棉纱直营","verified":false,"color":"#F59E0B","dur":"01:08","pick":false,"days":22,"plays":3800,"likes":320,"shares":22,"favs":240,"goods":{"cat":"原料纱线","img":"scene_07","name":"活性染料（染袜专用色浆）","price":"36.00","unit":"公斤","spec":"按色卡配 · 25kg/桶 · 100kg起批","to":"product-detail.html?id=P016"}},{"img":"scene_08","title":"橡筋辅料怎么选","desc":"包边橡筋 vs 无梭橡筋，回弹与手感对比","shop":"宏达包装辅料","verified":false,"color":"#14B8A6","dur":"00:46","pick":false,"days":26,"plays":3100,"likes":268,"shares":18,"favs":186,"goods":{"cat":"包装辅料","img":"scene_08","name":"袜口包边橡筋（1.2cm）","price":"9.80","unit":"公斤","spec":"白/黑 · 5kg/卷 · 50kg起批","to":"product-detail.html?id=P017"}},{"img":"scene_09","title":"一双袜子要经过几道检","desc":"从织造到包装 7 道质检，AQL 2.5 抽检标准","shop":"袜掌柜官方","verified":true,"color":"#0EA5E9","dur":"02:05","pick":true,"days":4,"plays":27600,"likes":2480,"shares":402,"favs":1980,"goods":null,"fallback":{"label":"该视频未关联商品 · 去逛袜子市场","btn":"逛市场","to":"market-socks.html"}},{"img":"sock_03","title":"宝宝袜尺码怎么选","desc":"0-3 岁 5 个码段实测，附尺码对照表","shop":"萌宝袜业工厂","verified":false,"color":"#FF8A4C","dur":"01:12","pick":false,"days":31,"plays":4600,"likes":410,"shares":44,"favs":320,"goods":{"cat":"婴童袜","img":"sock_03","name":"婴童棉袜尺码体验装（5双）","price":"12.00","unit":"套","spec":"5码各1双 · 50套起批","to":"product-detail.html?id=P018"}},{"img":"sock_04","title":"运动袜颜色怎么配","desc":"3 组配色方案，跑量款建议黑白灰为主","shop":"动力袜业工厂","verified":false,"color":"#3B82F6","dur":"00:40","pick":false,"days":36,"plays":2900,"likes":246,"shares":14,"favs":168,"goods":{"cat":"运动袜","img":"sock_04","name":"运动短袜 3 色组合装","price":"6.80","unit":"双","spec":"黑白灰 · 39-45 · 200双起批","to":"product-detail.html?id=P019"}},{"img":"sock_05","title":"提花图案定制流程","desc":"来图→打样→确认→量产，7 天出样","shop":"锦绣袜业工坊","verified":false,"color":"#8B5CF6","dur":"01:26","pick":false,"days":42,"plays":3600,"likes":308,"shares":26,"favs":210,"goods":{"cat":"女袜","img":"sock_05","name":"提花定制袜子（来图打样）","price":"4.80","unit":"双","spec":"图案自定 · 500双起订 · 7天出样","to":"product-detail.html?id=P020"}},{"img":"sock_06","title":"船袜防滑硅胶实测","desc":"后跟硅胶条 3 次水洗不脱落，不滑跟","shop":"大唐自有品牌旗舰店","verified":true,"color":"#FF4D2D","dur":"00:33","pick":false,"days":55,"plays":8100,"likes":702,"shares":58,"favs":540,"goods":{"cat":"女袜","img":"sock_06","name":"女士防滑硅胶船袜 3 双装","price":"3.40","unit":"双","spec":"肤色/黑 · 35-40 · 100双起批","to":"product-detail.html?id=P021"}}];
+var FAV_KEY='sh_fav_videos';
+function getFavs(){try{return JSON.parse(localStorage.getItem(FAV_KEY)||'[]')}catch(e){return []}}
+function saveFavs(a){try{localStorage.setItem(FAV_KEY,JSON.stringify(a))}catch(e){}}
+function fmt(n){return n>=10000?(n/10000).toFixed(1)+'万':String(n)}
+function itemCat(v){return v.goods&&v.goods.cat?v.goods.cat:''}
+var flt={kw:'',cat:'',sort:'all',pick:false};
+var shown=0,PAGE_SIZE=8,VIEW=[];
+function filterCats(){var out=[];FEED.forEach(function(v){var c=itemCat(v);if(c&&out.indexOf(c)<0)out.push(c)});return out;}
+function renderChips(){
+  var cats=['全部'].concat(filterCats());
+  document.getElementById('chips').innerHTML=cats.map(function(c){
+    var key=c==='全部'?'':c;return '<button class="btn '+(flt.cat===key?'btn-primary':'btn-ghost')+'" style="padding:5px 12px" onclick="setCat(\''+key+'\')">'+c+'</button>';
+  }).join('');
+}
+function setCat(c){flt.cat=c;onFilter();}
+function togglePick(){flt.pick=!flt.pick;document.getElementById('btnPick').className='btn '+(flt.pick?'btn-primary':'btn-ghost');onFilter();}
+function match(v){
+  if(flt.pick&&!v.pick)return false;
+  if(flt.cat&&itemCat(v)!==flt.cat)return false;
+  if(flt.kw){var k=flt.kw.toLowerCase();if(v.title.toLowerCase().indexOf(k)<0&&v.desc.toLowerCase().indexOf(k)<0&&v.shop.toLowerCase().indexOf(k)<0)return false;}
+  return true;
+}
+function onFilter(){
+  flt.kw=document.getElementById('fltKw').value.trim();
+  flt.sort=document.getElementById('fltSort').value;
+  VIEW=FEED.filter(match);
+  if(flt.sort==='new')VIEW=VIEW.slice().sort(function(a,b){return a.days-b.days});
+  else if(flt.sort==='plays')VIEW=VIEW.slice().sort(function(a,b){return b.plays-a.plays});
+  else if(flt.sort==='favs')VIEW=VIEW.slice().sort(function(a,b){return b.favs-a.favs});
+  document.getElementById('fltCount').textContent='共 '+VIEW.length+' 条视频';
+  shown=0;document.getElementById('list').innerHTML='';loadMore();
+}
+function cardHTML(v,i){
+  return '<a class="card" style="margin:0;padding:0;overflow:hidden;cursor:pointer" onclick="openFeed('+i+')"><div style="position:relative"><img src="../mai-APP/images/'+v.img+'.jpg" style="width:100%;height:170px;object-fit:cover"><span style="position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.65);color:#fff;font-size:11px;padding:2px 6px;border-radius:4px">'+v.dur+'</span>'+(v.pick?'<span class="tag tag-red" style="position:absolute;top:8px;left:8px">精选</span>':'')+'</div><div style="padding:12px"><div style="font-weight:700;font-size:13px;line-height:1.4;height:36px;overflow:hidden">'+v.title+'</div><div class="muted" style="font-size:11px;margin-top:6px">'+v.shop+(v.verified?' <span class="tag tag-blue">已认证</span>':'')+'</div><div class="muted" style="font-size:11px;margin-top:4px"><i class="fas fa-play"></i> '+fmt(v.plays)+' · <i class="fas fa-heart"></i> '+fmt(v.favs)+' · '+(itemCat(v)||'综合')+'</div></div></a>';
+}
+function loadMore(){
+  var end=Math.min(shown+PAGE_SIZE,VIEW.length);
+  var html='';
+  for(var i=shown;i<end;i++)html+=cardHTML(VIEW[i],i);
+  document.getElementById('list').insertAdjacentHTML('beforeend',html);
+  shown=end;
+  document.getElementById('moreBtn').style.display=shown<VIEW.length?'':'none';
+}
+var curIdx=-1,curTab='rec';
+function openFeed(i){curIdx=i;document.getElementById('feedModal').style.display='flex';renderFeed();}
+function closeFeed(){document.getElementById('feedModal').style.display='none';}
+function renderFeed(){
+  var v=VIEW[curIdx];if(!v)return;
+  var favs=getFavs(),isFav=favs.indexOf(v.title)>=0;
+  document.getElementById('feedMedia').innerHTML='<img src="../mai-APP/images/'+v.img+'.jpg" style="width:100%;height:100%;object-fit:cover;opacity:.85"><div style="position:absolute;left:16px;bottom:16px;right:16px"><div style="font-weight:800;font-size:16px">'+v.title+'</div><div style="font-size:12px;opacity:.85;margin-top:6px">'+v.desc+'</div></div>';
+  var goods='';
+  if(v.goods){
+    goods='<div class="card" style="margin:0;background:#1f2230;border:1px solid #2b2f40;padding:12px"><div style="font-size:12px;color:#9ca3af">视频关联商品</div><div style="font-weight:700;margin-top:6px;font-size:13px">'+v.goods.name+'</div><div style="margin-top:6px"><span style="color:#FF7849;font-weight:800">¥'+v.goods.price+'</span><span style="font-size:11px;color:#9ca3af"> /'+v.goods.unit+' · '+v.goods.spec+'</span></div><a class="btn btn-primary" style="margin-top:10px" href="'+v.goods.to+'">去下单</a></div>';
+  }else if(v.fallback){
+    goods='<div class="card" style="margin:0;background:#1f2230;border:1px solid #2b2f40;padding:12px"><div style="font-size:12px;color:#9ca3af">'+v.fallback.label+'</div><a class="btn btn-primary" style="margin-top:10px" href="'+v.fallback.to+'">'+v.fallback.btn+'</a></div>';
+  }
+  document.getElementById('feedInfo').innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b>'+v.shop+'</b><button class="btn btn-ghost" style="padding:4px 10px" onclick="closeFeed()">关闭</button></div><div style="font-size:12px;color:#9ca3af">'+v.dur+' · '+fmt(v.plays)+' 次播放</div><div style="display:flex;gap:10px"><button class="btn '+(isFav?'btn-primary':'btn-ghost')+'" onclick="toggleFav()"><i class="fas fa-heart"></i> '+(isFav?'已收藏':'收藏')+'</button><button class="btn btn-ghost" onclick="like()"><i class="fas fa-thumbs-up"></i> '+fmt(v.likes)+'</button><button class="btn btn-ghost" id="shareBtn" onclick="share()"><i class="fas fa-share"></i> 分享</button></div><button class="btn btn-ghost" onclick="follow()"><i class="fas fa-plus"></i> '+(isShopFollowed(v.shop)?'已关注':'关注商家')+'</button>'+goods;
+}
+function toggleFav(){var v=VIEW[curIdx],favs=getFavs(),i=favs.indexOf(v.title);if(i>=0)favs.splice(i,1);else favs.push(v.title);saveFavs(favs);renderFeed();}
+function like(){var v=VIEW[curIdx];v.likes++;renderFeed();}
+function isShopFollowed(n){try{return JSON.parse(localStorage.getItem('sh_follow_shops')||'[]').indexOf(n)>=0}catch(e){return false}}
+function share(){
+  var v=VIEW[curIdx];if(!v)return;
+  var url=location.href.split('?')[0]+'?v='+v.title;
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url);}catch(e){}
+  var btn=document.getElementById('shareBtn');if(btn){btn.textContent='链接已复制';setTimeout(function(){btn.innerHTML='<i class="fas fa-share"></i> 分享'},1600);}
+}
+function follow(){
+  var v=VIEW[curIdx];if(!v)return;
+  var a=[];try{a=JSON.parse(localStorage.getItem('sh_follow_shops')||'[]')}catch(e){}
+  if(a.indexOf(v.shop)<0){a.push(v.shop);try{localStorage.setItem('sh_follow_shops',JSON.stringify(a))}catch(e){}}
+  renderFeed();
+}
+renderChips();onFilter();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

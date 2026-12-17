@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>每日签到 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="mine.html">我的</a> / 每日签到</div>
+<div class="grid-2">
+  <div class="card"><div class="card-title"><i class="fas fa-calendar-check"></i>连续签到 <span class="price" id="days" style="margin-left:auto">3 天</span></div>
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px" id="grid"></div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px" id="btn" onclick="doCheckin()">今日签到 +5 积分</button>
+    <div class="muted" style="font-size:12px;margin-top:12px">连续签到 7 天可额外获得 50 积分</div>
+  </div>
+  <div><div class="card"><div class="card-title"><i class="fas fa-coins"></i>积分概览</div><div style="font-size:28px;font-weight:800;color:#FF4D2D">2,860</div><div class="muted" style="font-size:12px;margin-top:4px">当前可用积分</div></div>
+    <div class="card"><div class="card-title"><i class="fas fa-list"></i>积分明细</div><div id="logs"></div></div></div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var CHECK_KEY='buyerCheckin';
+function getDays(){try{return JSON.parse(localStorage.getItem(CHECK_KEY)||'null')||{days:3,last:''}}catch(e){return {days:3,last:''}}}
+function render(){
+  var d=getDays();
+  document.getElementById('days').textContent=d.days+' 天';
+  document.getElementById('grid').innerHTML=[1,2,3,4,5,6,7].map(function(n){return '<div style="padding:12px 0;text-align:center;border-radius:8px;background:'+(n<=d.days?'#FFF0EC':'#F5F6FA')+';color:'+(n<=d.days?'#FF4D2D':'#8B8A9B')+';font-weight:700;font-size:12px">第'+n+'天</div>'}).join('');
+  document.getElementById('btn').textContent=d.last===todayStr()?'今日已签到':'今日签到 +5 积分';
+  document.getElementById('btn').disabled=d.last===todayStr();
+}
+function todayStr(){var t=new Date();return t.getFullYear()+'-'+(t.getMonth()+1)+'-'+t.getDate()}
+function doCheckin(){
+  var d=getDays();if(d.last===todayStr())return;
+  d.days=Math.min(7,d.days+1);d.last=todayStr();localStorage.setItem(CHECK_KEY,JSON.stringify(d));render();alert('签到成功，获得 5 积分');
+}
+document.getElementById('logs').innerHTML=[['每日签到','+5','2026-12-16'],['订单评价','+20','2026-12-15'],['下单成交','+128','2026-12-14']].map(function(l){return '<div style="display:flex;justify-content:space-between;padding:8px 0;font-size:13px;border-bottom:1px solid #F0EAF9"><span>'+l[0]+' <span class="muted">'+l[2]+'</span></span><b style="color:#FF4D2D">'+l[1]+'</b></div>'}).join('');
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

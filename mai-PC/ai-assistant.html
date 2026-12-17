@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>AI 服务助手 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / AI 服务助手</div>
+<div class="page-head"><div><h1>袜掌柜小助手</h1><p>按意图智能匹配平台服务 · 规则路由，不接模型</p></div><button class="btn btn-ghost" onclick="aiHuman()"><i class="fas fa-headset"></i> 人工</button></div>
+<div class="grid-2"><div class="card"><div class="card-title"><i class="fas fa-comments"></i>对话</div><div id="chat" style="height:460px;overflow:auto;padding:8px;background:#F8FAFC;border-radius:10px"></div><div style="display:flex;gap:8px;margin-top:12px"><input class="input" id="q" placeholder="说一句你想办的事，如：我要查订单"><button class="btn btn-primary" onclick="aiSend()">发送</button></div></div>
+<div><div class="card"><div class="card-title"><i class="fas fa-bolt"></i>快捷问法</div><div id="quick"></div></div><div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>说明</div><p class="muted" style="font-size:12px;line-height:2">助手只做导航与轻服务问答，不读订单、不写工单、不做多轮记忆。每轮回复至少给一个可点入口。</p></div></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-study.js"></script><script src="pc-expo.js"></script><script src="pc-user.js"></script><script src="pc-assistant.js"></script>
+<script>
+
+var quick=['我想找纯棉男袜','我要查订单','平台怎么收费','申请线上开店'];
+function esc(s){return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function renderReply(r){
+  if(r.kind==='empty'){aiToast(r.text);return}
+  var h='<div style="margin:8px 0;padding:10px 12px;background:#fff;border-radius:8px;border:1px solid #E5E7EB;font-size:13px;line-height:1.8"><b>小助手：</b>'+esc(r.text)+'</div>';
+  if(r.options)h+='<div style="margin:8px 0 8px 30px">'+r.options.map(function(o,i){return '<button class="btn btn-ghost" style="margin:0 6px 6px 0;padding:6px 12px" onclick="aiOpt('+i+')">'+esc(o)+'</button>'}).join('')+'</div>';
+  if(r.cards)h+='<div style="margin:8px 0 8px 30px">'+r.cards.map(function(c){return '<a href="'+c.url+'" style="display:block;border:1px solid #E5E7EB;border-radius:8px;padding:10px;margin-bottom:8px;background:#fff"><i class="'+c.icon+'" style="color:#FF4D2D;margin-right:8px"></i><b>'+c.name+'</b><div class="muted" style="font-size:11px;margin-top:4px">'+c.desc+'</div></a>'}).join('')+'</div>';
+  if(r.knowledge)h+='<div style="margin:8px 0 8px 30px;padding:10px;background:#F0FDF4;border-radius:8px;font-size:12px;line-height:1.8">'+r.knowledge.answer.map(function(x){return '· '+x}).join('<br>')+'</div>';
+  if(r.links)h+='<div style="margin:8px 0 8px 30px">'+r.links.map(function(l){return '<a class="btn btn-ghost" style="margin-right:8px;padding:6px 12px" href="'+l.url+'">'+l.name+'</a>'}).join('')+'</div>';
+  if(r.phone)h+='<div class="muted" style="font-size:11px;margin-left:30px">人工：'+r.phone+'（周一至周六 9:00–18:00）</div>';
+  document.getElementById('chat').insertAdjacentHTML('beforeend',h);
+  document.getElementById('chat').scrollTop=document.getElementById('chat').scrollHeight;
+}
+function aiSendText(t){
+  t=String(t||'').trim();if(!t){aiToast('说点什么吧');return}
+  document.getElementById('chat').insertAdjacentHTML('beforeend','<div style="text-align:right;margin:8px 0"><span style="display:inline-block;background:#FF4D2D;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px">'+esc(t)+'</span></div>');
+  setTimeout(function(){renderReply(aiReply(t))},220);
+}
+function aiSend(){aiSendText(document.getElementById('q').value);document.getElementById('q').value=''}
+function aiOpt(i){var o=AI_LAST_OPTIONS[i];if(!o)return;document.getElementById('chat').insertAdjacentHTML('beforeend','<div style="text-align:right;margin:8px 0"><span style="display:inline-block;background:#FF4D2D;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px">'+esc(o.label)+'</span></div>');renderReply(aiOptionReply(i))}
+function aiHuman(){renderReply(aiHumanReply())}
+document.getElementById('quick').innerHTML=quick.map(function(q){return '<button class="btn btn-ghost" style="margin:0 8px 8px 0" onclick="aiSendText(\''+q+'\')">'+q+'</button>'}).join('');
+renderReply({kind:'L1',text:'你好，我是袜掌柜小助手。直接说你要办的事，我帮你找入口。',cards:AI_CARDS.common});
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

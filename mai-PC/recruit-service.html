@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>人才招聘 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="industry-services.html">产业链服务</a> / 人才招聘</div>
+<div class="page-head"><div><h1>人才招聘</h1><p>求职者视角 · 岗位搜索 / 投递 / 我的投递 / 我的简历 / 招聘指南</p></div></div>
+<div class="card"><div style="display:flex;gap:8px;flex-wrap:wrap" id="tabs"></div></div>
+<div class="card" id="jobs"><table class="table"><thead><tr><th>岗位</th><th>企业</th><th>薪资</th><th>地点</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card" id="myDeliver" style="display:none"><table class="table"><thead><tr><th>岗位</th><th>企业</th><th>状态</th><th>时间</th></tr></thead><tbody id="drows"></tbody></table></div>
+<div class="card" id="myResume" style="display:none"><div class="form-row"><label>姓名</label><input class="input" id="r_name" value="张求职"></div><div class="form-row"><label>求职意向</label><input class="input" id="r_want" value="袜机操作工 / 质检"></div><div class="form-row"><label>教育与技能</label><input class="input" id="r_skill" value="中专 · 熟悉袜机操作"></div><button class="btn btn-primary" id="saveResumeBtn" onclick="saveResume()">保存简历</button></div>
+<div class="card" id="guide" style="display:none"><div class="muted" style="font-size:13px;line-height:2">招聘指南：完善简历 → 搜索岗位 → 一键投递 → 等待企业查看/回复 → 面试。招人归商户端，本端只做求职者浏览与投递。</div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var TABS=[['jobs','岗位搜索'],['myDeliver','我的投递'],['myResume','我的简历'],['guide','招聘指南']];
+var cur='jobs';
+var RESUME_KEY='buyerRecruitResume',DLV_KEY='buyerRecruitDeliveries';
+function loadJson(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
+var resume=loadJson(RESUME_KEY,{name:'张求职',want:'袜机操作工 / 质检',skill:'中专 · 熟悉袜机操作'});
+var deliveries=loadJson(DLV_KEY,[
+  {pos:'袜机操作工',unit:'诸暨袜业集团',status:'待查看',time:'2026-12-01'},
+  {pos:'质检员',unit:'大唐袜业旗舰店',status:'已查看',time:'2026-11-28'}
+]);
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(function(t){return '<button class="btn '+(cur===t[0]?'btn-primary':'btn-ghost')+'" onclick="switchTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');}
+function switchTab(t){cur=t;renderTabs();['jobs','myDeliver','myResume','guide'].forEach(function(k){document.getElementById(k).style.display=k===t?'':'none'});}
+var JOBS=[['袜机操作工','诸暨袜业集团','6-9K','诸暨大唐'],['质检员','大唐袜业旗舰店','5-7K','诸暨大唐'],['电商运营','动力袜业工厂','8-12K','诸暨']];
+function renderResume(){
+  document.getElementById('r_name').value=resume.name||'';
+  document.getElementById('r_want').value=resume.want||'';
+  document.getElementById('r_skill').value=resume.skill||'';
+}
+function renderJobs(){
+  document.getElementById('rows').innerHTML=JOBS.map(function(j,i){
+    var hit=deliveries.some(function(d){return d.pos===j[0]&&d.unit===j[1]});
+    var action=hit?'<button class="btn btn-ghost" disabled>已投递</button>':'<button class="btn btn-primary" onclick="applyJob('+i+')">投递</button>';
+    return '<tr><td>'+j[0]+'</td><td>'+j[1]+'</td><td>'+j[2]+'</td><td>'+j[3]+'</td><td>'+action+'</td></tr>';
+  }).join('');
+}
+function renderDeliveries(){
+  document.getElementById('drows').innerHTML=deliveries.map(function(d){return '<tr><td>'+d.pos+'</td><td>'+d.unit+'</td><td><span class="tag tag-blue">'+d.status+'</span></td><td class="muted">'+d.time+'</td></tr>'}).join('');
+}
+function saveResume(){
+  if(!requireLogin('保存简历'))return;
+  resume={name:document.getElementById('r_name').value.trim(),want:document.getElementById('r_want').value.trim(),skill:document.getElementById('r_skill').value.trim()};
+  if(!resume.name||!resume.want){alert('请填写姓名和求职意向');return;}
+  try{localStorage.setItem(RESUME_KEY,JSON.stringify(resume))}catch(e){}
+  var btn=document.getElementById('saveResumeBtn');
+  if(btn){btn.textContent='简历已保存';setTimeout(function(){btn.textContent='保存简历'},1600);}
+}
+function applyJob(i){
+  if(!requireLogin('投递简历'))return;
+  var j=JOBS[i];if(!j)return;
+  if(deliveries.some(function(d){return d.pos===j[0]&&d.unit===j[1]}))return;
+  deliveries.unshift({pos:j[0],unit:j[1],status:'已投递',time:new Date().toISOString().slice(0,10)});
+  try{localStorage.setItem(DLV_KEY,JSON.stringify(deliveries))}catch(e){}
+  renderJobs();renderDeliveries();switchTab('myDeliver');
+}
+renderResume();renderJobs();renderDeliveries();renderTabs();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

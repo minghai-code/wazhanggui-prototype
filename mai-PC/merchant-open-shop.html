@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>商家入驻 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / 商家入驻</div>
+<div class="page-head"><div><h1>商家入驻 · 申请线上开店</h1><p>与商户端同一账号体系 · 个人 4 步 / 企业 5 步 · 提交后状态可回显</p></div><a class="btn btn-ghost" href="help.html">入驻帮助</a></div>
+<div class="grid-2">
+<div>
+  <div class="card" id="typePanel"><div class="card-title"><i class="fas fa-user-plus"></i>请选择主体类型</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <button class="btn btn-ghost" style="padding:24px;text-align:left" onclick="chooseType('个人')"><div style="font-size:18px;font-weight:800"><i class="fas fa-user" style="color:#FF4D2D;margin-right:8px"></i>个人入驻</div><div class="muted" style="font-size:12px;margin-top:8px">4 步完成 · 邮箱选填 · 门店 Logo 选填</div></button>
+      <button class="btn btn-ghost" style="padding:24px;text-align:left" onclick="chooseType('企业')"><div style="font-size:18px;font-weight:800"><i class="fas fa-building" style="color:#7C3AED;margin-right:8px"></i>企业入驻</div><div class="muted" style="font-size:12px;margin-top:8px">5 步完成 · 营业执照 OCR · 门店 Logo 必填</div></button>
+    </div>
+  </div>
+  <div class="card" id="wizardPanel" style="display:none"><div id="stepBar" style="display:flex;gap:8px;margin-bottom:20px"></div><div id="stepBox"></div><div id="stepActions" style="margin-top:20px"></div></div>
+  <div class="card" id="statusPanel" style="display:none"></div>
+</div>
+<div>
+  <div class="card"><div class="card-title"><i class="fas fa-list-ol"></i>办理流程</div><p class="muted" style="font-size:12px;line-height:2">个人：个人信息 → 经营信息 → 审核公示 → 完成入驻。<br>企业：企业信息 → 法定代表人 → 经营信息 → 审核公示 → 完成入驻。<br>联系人手机即商户端登录账号，审核通过后用它在商户端 App 登录。</p></div>
+  <div class="card"><div class="card-title"><i class="fas fa-arrow-right-arrow-left"></i>端间协同</div><p class="muted" style="font-size:12px;line-height:2">字段与商户端申请页、运营端新增店铺抽屉同口径；主营品类审核通过后写入店铺属性；品牌资质过期会降级普通店铺并下架品牌馆。本端只提交申请，不做自营店铺。</p></div>
+  <div class="card"><div class="card-title"><i class="fas fa-ban"></i>不再收取</div><p class="muted" style="font-size:12px;line-height:2">居住地址、出生日期、证件有效期、手填性别、结算账户、开户许可证、企业常用邮箱均不出现在本流程。</p></div>
+</div>
+</div>
+</div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-join.js"></script>
+<script>
+var TYPE='',STEP=1,D={name:'',idno:'',gender:'',idFront:'',idBack:'',companyName:'',creditCode:'',scope:'',regAddr:'',detailAddr:'',period:'',bizLicense:'',legalName:'',legalIdno:'',legalGender:'',legalFront:'',legalBack:'',contact:'',phone:'',email:'',merchantName:'',servicePhone:'',busiAddr:'',busiDetail:'',storeName:'',storePhone:'',storeDesc:'',storeLogo:'',extra:'',cats:[],shopType:'',brandCert:'',brandNo:'',brandExpire:'',agree:false,shopHit:false};
+function field(label,id,value,placeholder,extra){return '<div class="form-row"><label>'+label+(extra&&extra.req?' <em>*</em>':'')+'</label><input class="input" id="'+id+'" value="'+(value||'')+'" placeholder="'+(placeholder||'')+'"></div>'}
+function fileField(label,id,spanId,value){return '<div class="form-row"><label>'+label+' <em>*</em></label><div><input type="file" id="'+id+'" accept="image/*,.pdf" onchange="showJoinFile(this,\''+spanId+'\');D.'+id+'=this.files[0]?this.files[0].name:\'\'"><span class="muted" id="'+spanId+'" style="font-size:11px;margin-left:8px">'+(value||'未选择')+'</span></div></div>'}
+function stepNames(){return TYPE==='个人'?['个人信息','经营信息','审核及公示','完成入驻']:['企业信息','法定代表人','经营信息','审核及公示','完成入驻']}
+function bizStep(){return TYPE==='个人'?2:3}
+function renderStepBar(){
+  var names=stepNames();
+  document.getElementById('stepBar').innerHTML=names.map(function(n,i){var idx=i+1;return '<div style="flex:1;padding:10px;border-radius:8px;background:'+(idx===STEP?'#FFF0EC':'#F5F6FA')+';color:'+(idx===STEP?'#FF4D2D':'#8B8A9B')+';font-weight:700;font-size:12px">'+idx+'. '+n+'</div>'}).join('');
+}
+function renderForm(){
+  renderStepBar();var h='';
+  if(TYPE==='个人'&&STEP===1){
+    h='<div class="form-row"><label>主体类型</label><input class="input" value="个人（只读）" disabled></div>'+
+      field('姓名','f_name',D.name,'请输入姓名',{req:true})+
+      '<div class="form-row"><label>身份证号 <em>*</em></label><input class="input" id="f_idno" value="'+D.idno+'" placeholder="18 位身份证号" onblur="D.gender=deriveGender(this.value);var g=document.getElementById(\'f_gender\');if(g)g.value=D.gender"></div>'+
+      '<div class="form-row"><label>性别（自动）</label><input class="input" id="f_gender" value="'+D.gender+'" disabled></div>'+
+      '<div class="form-row"><label>证件类型</label><input class="input" value="身份证（只读）" disabled></div>'+
+      fileField('身份证人像面','f_idFront','idFrontName',D.idFront)+fileField('身份证国徽面','f_idBack','idBackName',D.idBack);
+  }else if(TYPE==='企业'&&STEP===1){
+    h='<div class="form-row"><label>营业执照 <em>*</em></label><div><input type="file" id="f_bizLicense" accept="image/*,.pdf" onchange="showJoinFile(this,\'bizName\');D.bizLicense=this.files[0]?this.files[0].name:\'\'"><span class="muted" id="bizName" style="font-size:11px;margin-left:8px">未选择</span> <button class="btn btn-ghost" style="padding:5px 10px" onclick="runOcr()">模拟 OCR 识别</button></div></div>'+
+      field('企业名称','f_companyName',D.companyName,'营业执照回填',{req:true})+field('统一社会信用代码','f_creditCode',D.creditCode,'≤18 位',{req:true})+field('经营范围','f_scope',D.scope,'营业执照回填',{req:true})+field('注册地址','f_regAddr',D.regAddr,'营业执照回填',{req:true})+field('详细地址','f_detailAddr',D.detailAddr,'营业执照回填',{req:true})+field('营业期限','f_period',D.period,'区间有效 / 长期',{req:true});
+  }else if(TYPE==='企业'&&STEP===2){
+    h=field('法定代表人姓名','f_legalName',D.legalName,'请输入姓名',{req:true})+
+      '<div class="form-row"><label>身份证号 <em>*</em></label><input class="input" id="f_legalIdno" value="'+D.legalIdno+'" placeholder="18 位身份证号" onblur="D.legalGender=deriveGender(this.value);var g=document.getElementById(\'f_legalGender\');if(g)g.value=D.legalGender"></div>'+
+      '<div class="form-row"><label>性别（自动）</label><input class="input" id="f_legalGender" value="'+D.legalGender+'" disabled></div>'+
+      '<div class="form-row"><label>证件类型</label><input class="input" value="身份证（只读）" disabled></div>'+
+      fileField('法人身份证人像面','f_legalFront','legalFrontName',D.legalFront)+fileField('法人身份证国徽面','f_legalBack','legalBackName',D.legalBack);
+  }else if(STEP===bizStep()){
+    h=field('联系人姓名','f_contact',D.contact,'请输入联系人',{req:true})+field('联系人手机','f_phone',D.phone,'11 位手机号，即商户端登录账号',{req:true})+'<div class="muted" style="margin:-8px 0 14px 132px;font-size:11px">该手机号即商户端登录账号：审核通过后，用它在「袜掌柜商户端」App 登录。</div>';
+    if(TYPE==='个人')h+=field('常用邮箱（选填）','f_email',D.email,'个人选填');
+    h+=field('商户名称','f_merchantName',D.merchantName,'请输入商户名称',{req:true})+field('客服电话','f_servicePhone',D.servicePhone,'请输入客服电话',{req:true})+field('经营地址','f_busiAddr',D.busiAddr,'请输入经营地址',{req:true})+field('详细地址','f_busiDetail',D.busiDetail,'请输入详细地址',{req:true})+field('门店名称','f_storeName',D.storeName,'请输入门店名称',{req:true})+field('联系电话','f_storePhone',D.storePhone,'请输入联系电话',{req:true})+field('门店简介（选填）','f_storeDesc',D.storeDesc,'请输入门店简介')+field('补充信息（选填）','f_extra',D.extra,'其他说明');
+    if(TYPE==='企业')h+=fileField('门店 Logo','f_storeLogo','storeLogoName',D.storeLogo);
+    h+='<div class="form-row"><label>主营品类 <em>*</em></label><div id="catsBox">'+JOIN_CATS.map(function(c){return '<label style="display:inline-block;margin:0 14px 6px 0;font-size:12px"><input type="checkbox" class="cat-box" value="'+c+'" '+(D.cats.indexOf(c)>=0?'checked':'')+'> '+c+'</label>'}).join('')+'</div></div>';
+    h+='<div class="form-row"><label>关联线下档口</label><div style="padding:10px;border-radius:8px;background:'+(D.shopHit?'#ECFDF5':'#FFFBEB')+';font-size:12px;color:'+(D.shopHit?'#059669':'#B45309')+'">'+(D.shopHit?'已识别：1F-A08 · A区1层 · 50㎡ · 2024.09.01-2026.08.31（线上兼档口商户）':'系统未查询到您当前有关联档口信息（不影响提交，仅线上商户）')+' <button class="btn btn-ghost" style="padding:4px 10px;margin-left:10px" onclick="toggleHit()">重新识别 / 切换演示</button></div></div>';
+    h+='<div class="form-row"><label>店铺类型 <em>*</em></label><select class="input" id="f_shopType" onchange="D.shopType=this.value;renderForm()"><option value="">请选择</option><option value="普通店铺" '+(D.shopType==='普通店铺'?'selected':'')+'>普通店铺</option><option value="品牌店铺" '+(D.shopType==='品牌店铺'?'selected':'')+'>品牌店铺</option></select></div>';
+    if(D.shopType==='品牌店铺')h+=fileField('品牌资质证明','f_brandCert','brandCertName',D.brandCert)+field('证书编号','f_brandNo',D.brandNo,'商标注册证 / 授权书编号',{req:true})+field('有效期至','f_brandExpire',D.brandExpire,'YYYY-MM-DD',{req:true});
+    h+='<div class="form-row"><label>协议 <em>*</em></label><label style="font-size:12px"><input type="checkbox" id="f_agree" '+(D.agree?'checked':'')+'> 我已阅读并同意线上开店协议与隐私政策</label></div>';
+  }
+  document.getElementById('stepBox').innerHTML=h;
+  var last=stepNames().length-1;
+  document.getElementById('stepActions').innerHTML=(STEP>1?'<button class="btn btn-ghost" onclick="doPrev()">上一步</button>　':'')+'<button class="btn btn-primary" onclick="'+(STEP===last?'doSubmit()':'doNext()')+'">'+(STEP===last?'提交申请':'下一步')+'</button>';
+}
+function syncStep(){
+  var ids=['f_name','f_idno','f_companyName','f_creditCode','f_scope','f_regAddr','f_detailAddr','f_period','f_legalName','f_legalIdno','f_contact','f_phone','f_email','f_merchantName','f_servicePhone','f_busiAddr','f_busiDetail','f_storeName','f_storePhone','f_storeDesc','f_extra','f_brandNo','f_brandExpire'];
+  var keys=['name','idno','companyName','creditCode','scope','regAddr','detailAddr','period','legalName','legalIdno','contact','phone','email','merchantName','servicePhone','busiAddr','busiDetail','storeName','storePhone','storeDesc','extra','brandNo','brandExpire'];
+  ids.forEach(function(id,i){var e=document.getElementById(id);if(e)D[keys[i]]=e.value.trim()});
+  var st=document.getElementById('f_shopType');if(st)D.shopType=st.value;
+  var ag=document.getElementById('f_agree');if(ag)D.agree=ag.checked;
+  D.cats=[].slice.call(document.querySelectorAll('.cat-box:checked')).map(function(e){return e.value});
+}
+function runOcr(){var o=mockOcrLicense();Object.keys(o).forEach(function(k){D[k]=o[k]});renderForm()}
+function toggleHit(){D.shopHit=!D.shopHit;renderForm()}
+function chooseType(t){TYPE=t;STEP=1;D.shopHit=guessShopHit(D);document.getElementById('typePanel').style.display='none';document.getElementById('wizardPanel').style.display='block';renderForm()}
+function doNext(){syncStep();var v=validateJoinStep(TYPE,STEP,D);if(!v.ok){joinToast(v.msg);var e=document.getElementById(v.id);if(e)e.focus();return}STEP++;renderForm()}
+function doPrev(){syncStep();STEP--;renderForm()}
+function doSubmit(){
+  syncStep();var all=validateBusiness(D,TYPE);if(!all.ok){joinToast(all.msg);var e=document.getElementById(all.id);if(e)e.focus();return}
+  var s=submitJoinApply(TYPE,D);if(s)renderStatus();
+}
+function doApprove(){approveJoinApply();renderStatus()}
+function doReject(){rejectJoinApply('材料不齐，请在 30 天内修改后重新提交');renderStatus()}
+function doResubmit(){resubmitJoinApply();document.getElementById('statusPanel').style.display='none';document.getElementById('typePanel').style.display='block';TYPE='';STEP=1}
+function renderStatus(){
+  var st=getJoinStatus(),d=getJoinData();
+  document.getElementById('wizardPanel').style.display='none';document.getElementById('typePanel').style.display='none';
+  var box=document.getElementById('statusPanel');box.style.display='block';
+  if(!st||!d){box.innerHTML='<div class="empty">暂无申请记录</div>';return}
+  var title=st==='pending'?'审核及公示':st==='reject'?'已驳回':'完成入驻';
+  var acts=st==='pending'?'<button class="btn btn-primary" onclick="doApprove()">模拟审核通过</button>　<button class="btn btn-ghost" onclick="doReject()">模拟驳回</button>':(st==='reject'?'<button class="btn btn-primary" onclick="doResubmit()">修改后重新提交</button>':'<a class="btn btn-primary" href="help.html">去商户端指引</a>');
+  box.innerHTML='<div class="card-title"><i class="fas fa-clipboard-check"></i>'+title+' '+joinStatusTag(st)+'</div><table class="table"><tbody><tr><th style="width:120px">申请编号</th><td>'+d.applyNo+'</td></tr><tr><th>主体类型</th><td>'+d.type+'</td></tr><tr><th>商户名称</th><td>'+d.merchantName+'</td></tr><tr><th>主营品类</th><td>'+(d.cats||[]).join(' / ')+'</td></tr><tr><th>店铺类型</th><td>'+d.shopType+'</td></tr><tr><th>档口识别</th><td>'+(d.shopHit?'命中线下档口':'仅线上商户')+'</td></tr>'+(d.rejectReason?'<tr><th>驳回原因</th><td class="price">'+d.rejectReason+'</td></tr>':'')+(d.shopNo?'<tr><th>店铺编号</th><td>'+d.shopNo+'</td></tr>':'')+'</tbody></table><div style="margin-top:14px">'+acts+'</div>';
+}
+(function init(){
+  var st=initJoinState();
+  if(st.status&&st.data){D=Object.assign({},D,st.data);TYPE=D.type||'';renderStatus()}
+})();
+</script>
+<script src="../shared/page-prd.js?v=20261216pc3"></script>
+</body></html>

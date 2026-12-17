@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>进货单 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li class="active"><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / 进货单</div>
+<div class="page-head"><div><h1>进货单</h1><p>按店铺分组 · 失效商品分区 · 支持管理模式批量删除</p></div>
+  <div style="display:flex;gap:8px"><button class="btn btn-ghost" id="btnManage" onclick="toggleManage()">管理</button><a class="btn btn-ghost" href="product-filter.html">继续找货</a></div></div>
+<div class="card" id="cartBox"></div>
+<div class="card"><div class="card-title"><i class="fas fa-lightbulb"></i>猜你喜欢</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px" id="guess"></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var GUESS=[
+  {id:'P001',name:'精梳棉商务男袜 透气防臭 10双装',price:3.5,img:'../mai-APP/images/sock_03.jpg'},
+  {id:'P002',name:'女士碎花短袜 纯棉透气 5双装',price:2.8,img:'../mai-APP/images/sock_05.jpg'},
+  {id:'P003',name:'运动压缩跑步袜 减震防滑 6双装',price:5.8,img:'../mai-APP/images/sock_02.jpg'},
+  {id:'P004',name:'竹纤维隐形船袜 防滑不掉 10双装',price:1.8,img:'../mai-APP/images/sock_08.jpg'}
+];
+var managing=false;
+function getCartData(){
+  var c=getCart();
+  if(!c.length){return [
+    {id:'P001',name:'精梳棉商务男袜 透气防臭 10双装',shop:'大唐袜业旗舰',price:3.5,qty:200,img:'../mai-APP/images/sock_03.jpg',valid:true},
+    {id:'P002',name:'女士碎花短袜 纯棉透气 5双装',shop:'花样年华袜业',price:2.8,qty:300,img:'../mai-APP/images/sock_05.jpg',valid:true},
+    {id:'P004',name:'竹纤维隐形船袜 防滑不掉 10双装',shop:'纤足袜业直供',price:1.8,qty:500,img:'../mai-APP/images/sock_08.jpg',valid:false,reason:'价格变动'}
+  ];}
+  return c.map(function(x){return Object.assign({valid:true,img:'../mai-APP/images/sock_03.jpg'},x)});
+}
+function render(){
+  var box=document.getElementById('cartBox'),c=getCartData();
+  if(!c.length){box.innerHTML='<div class="empty">进货单为空，去<a href="product-filter.html" style="color:#FF4D2D">找货</a>吧</div>';return;}
+  var groups={};
+  c.forEach(function(x){var k=x.valid?x.shop:'失效商品';if(!groups[k])groups[k]=[];groups[k].push(x)});
+  var html='';
+  Object.keys(groups).forEach(function(shop){
+    var items=groups[shop];
+    html+='<div style="margin-bottom:14px"><div style="font-weight:800;margin-bottom:8px"><i class="fas fa-store" style="color:#FF4D2D;margin-right:6px"></i>'+shop+'</div>';
+    html+='<table class="table"><thead><tr><th style="width:40px"></th><th>商品</th><th>单价</th><th>数量</th><th>小计</th><th>操作</th></tr></thead><tbody>';
+    items.forEach(function(x){
+      var idx=c.indexOf(x);
+      html+='<tr'+(x.valid?'':' style="opacity:.5"')+'><td><input type="checkbox" class="pick" data-i="'+idx+'"'+(x.valid?' checked':' disabled')+' onchange="calc()"></td><td><img src="'+x.img+'" style="width:56px;height:44px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-right:8px">'+x.name+(x.valid?'':' <span class="tag tag-red">'+x.reason+'</span>')+'</td><td class="price">'+money(x.price)+'</td><td>'+(x.valid?'<input class="input" style="width:100px" type="number" min="100" step="100" value="'+x.qty+'" onchange="setQty('+idx+',this.value)">':x.qty)+'</td><td>'+money(x.price*x.qty)+'</td><td>'+(x.valid?'':'<button class="btn btn-ghost" onclick="delItem('+idx+')">删除</button>')+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+  });
+  var valid=c.filter(function(x){return x.valid});
+  html+='<div style="display:flex;justify-content:flex-end;align-items:center;gap:20px;margin-top:12px"><span class="muted">已选 <b id="selN">'+valid.length+'</b> 行</span><span>合计：<b class="price" id="total" style="font-size:20px">'+money(valid.reduce(function(s,x){return s+x.price*x.qty},0))+'</b></span><button class="btn btn-primary" onclick="goCheckout()">去结算</button></div>';
+  if(managing)html+='<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button class="btn btn-ghost" onclick="delSelected()">删除选中</button></div>';
+  box.innerHTML=html;
+  calc();
+}
+function calc(){
+  var c=getCartData(),picked=[].slice.call(document.querySelectorAll('.pick:checked'));
+  var total=0,n=0;picked.forEach(function(e){var x=c[Number(e.dataset.i)];if(x&&x.valid){total+=x.price*x.qty;n++}});
+  var sn=document.getElementById('selN'),tt=document.getElementById('total');if(sn)sn.textContent=n;if(tt)tt.textContent=money(total);
+}
+function setQty(i,v){var c=getCartData();c[i].qty=Math.max(100,parseInt(v||100,10));if(getCart().length)setCart(c);render()}
+function delItem(i){var c=getCartData();c.splice(i,1);if(getCart().length)setCart(c);render()}
+function toggleManage(){managing=!managing;document.getElementById('btnManage').className='btn '+(managing?'btn-primary':'btn-ghost');render();}
+function delSelected(){var c=getCartData();var picked=[].slice.call(document.querySelectorAll('.pick:checked'));var ids=picked.map(function(e){return Number(e.dataset.i)});c=c.filter(function(x,i){return ids.indexOf(i)<0});if(getCart().length)setCart(c);render();}
+function goCheckout(){var picked=[].slice.call(document.querySelectorAll('.pick:checked'));if(!picked.length){alert('请先选择要结算的商品');return;}if(!requireLogin('结算'))return;location.href='order-checkout.html'}
+document.getElementById('guess').innerHTML=GUESS.map(function(g){return '<a class="card" style="margin:0;padding:0;overflow:hidden" href="product-detail.html?id='+g.id+'"><img src="'+g.img+'" style="width:100%;height:130px;object-fit:cover"><div style="padding:10px"><div style="font-size:12px;font-weight:700;height:34px;overflow:hidden">'+g.name+'</div><div class="price" style="margin-top:6px">'+money(g.price)+'</div></div></a>'}).join('');
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

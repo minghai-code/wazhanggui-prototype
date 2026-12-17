@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>拼单集采 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / 拼单集采</div>
+<div class="page-head"><div><h1>拼单集采</h1><p>达目标档成团；支付不等于成团，超档不升价</p></div><a class="btn btn-ghost" href="group-records.html">我的拼单</a></div>
+<div class="card" style="padding:14px 18px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="input" id="kw" placeholder="搜索拼单 / 商品" style="width:220px" oninput="render()"><select class="input" id="sort" style="width:140px" onchange="render()"><option value="all">全部状态</option><option value="进行中">进行中</option><option value="已成团">已成团</option><option value="已失效">已失效</option><option value="已取消">已取消</option></select><button class="btn btn-ghost" onclick="openRules()">拼单规则</button></div></div>
+<div class="card"><table class="table"><thead><tr><th>团号</th><th>商品</th><th>店铺</th><th>目标 / 累计</th><th>当前单价</th><th>状态</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var GROUPS=[{"id":"GB20261106041","name":"竹纤维抗菌男袜","shop":"义乌竹纤维针织","price":3.9,"orig":4.8,"targetQty":300,"cum":218,"status":"进行中","left":"2天"},{"id":"GB20261108011","name":"纯棉商务袜（5 双装）","shop":"宁波纯棉针织","price":4.5,"orig":5.6,"targetQty":200,"cum":200,"status":"已成团","left":"已达成"},{"id":"GB20261110001","name":"秋季加厚羊毛袜","shop":"大唐袜业旗舰店","price":2.9,"orig":3.8,"targetQty":500,"cum":120,"status":"进行中","left":"5天"},{"id":"GB20261105003","name":"儿童卡通棉袜（3 双装）","shop":"绍兴童袜工厂","price":3.3,"orig":4.2,"targetQty":300,"cum":86,"status":"已失效","left":"未成团"},{"id":"GB20261103004","name":"运动船袜（纯色 10 双装）","shop":"杭州AA跨境","price":2.8,"orig":3.5,"targetQty":400,"cum":450,"status":"已成团","left":"已达成"},{"id":"GB20261102001","name":"羊毛混纺中筒袜","shop":"桐乡羊毛针织","price":6.8,"orig":8.2,"targetQty":200,"cum":45,"status":"已取消","left":"已取消"}];
+function render(){
+  var k=(document.getElementById('kw').value||'').trim(),st=document.getElementById('sort').value;
+  var list=GROUPS.filter(function(g){return (!k||g.name.indexOf(k)>=0||g.shop.indexOf(k)>=0)&&(st==='all'||g.status===st)});
+  document.getElementById('rows').innerHTML=list.length?list.map(function(g){
+    var pct=Math.min(100,Math.round(g.cum/g.targetQty*100));
+    return '<tr><td>'+g.id+'</td><td><b>'+g.name+'</b></td><td>'+g.shop+'</td><td><div style="width:120px;height:6px;background:#F0EAF9;border-radius:3px;overflow:hidden;display:inline-block;vertical-align:middle"><div style="width:'+pct+'%;height:100%;background:#FF4D2D"></div></div> '+g.cum+' / '+g.targetQty+'</td><td class="price">¥'+g.price+'<span class="muted" style="font-size:11px;text-decoration:line-through"> ¥'+g.orig+'</span></td><td><span class="tag '+(g.status==='已成团'?'tag-green':g.status==='进行中'?'tag-blue':'tag-purple')+'">'+g.status+'</span></td><td><a class="btn btn-ghost" href="group-buy-join.html?id='+g.id+'">查看详情</a></td></tr>';
+  }).join(''):'<tr><td colspan="7" class="empty">该状态下暂无拼单</td></tr>';
+}
+render();
+
+function openRules(){
+  closeRules();
+  var m=document.createElement('div');m.id='rulesMask';
+  m.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(15,18,26,.45);display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML='<div style="width:480px;max-width:100%;background:#fff;border-radius:14px;padding:22px"><div style="font-size:16px;font-weight:800;margin-bottom:10px">拼单集采规则</div><div class="muted" style="font-size:13px;line-height:2">1. 拼单达到目标档位数量后成团，按目标档价格锁档；<br>2. 支付不等于成团，未成团将全额退款；<br>3. 累计数量超过目标档不升价，超出部分按当前档价格结算；<br>4. 已成团订单不支持取消，未成团前可随时查看进度。</div><button class="btn btn-primary" style="width:100%;margin-top:16px" onclick="closeRules()">我知道了</button></div>';
+  document.body.appendChild(m);
+}
+function closeRules(){var m=document.getElementById('rulesMask');if(m)m.remove();}
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

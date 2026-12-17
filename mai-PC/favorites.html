@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>我的收藏 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / <a href="mine.html">个人中心</a> / 我的收藏</div>
+<div class="page-head"><div><h1>我的收藏</h1><p>收藏商品 / 关注店铺 / 收藏视频，与详情页状态同源</p></div><a class="btn btn-ghost" href="product-filter.html">去逛商品</a></div>
+<div class="card"><div id="groups" style="display:flex;gap:8px;margin-bottom:14px"></div><div id="rows"></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-study.js"></script><script src="pc-expo.js"></script><script src="pc-user.js"></script>
+<script>
+
+var favGroup='product',favSort='latest';
+var GROUPS={product:'收藏商品',shop:'关注店铺',video:'收藏视频'};
+function setFavGroup(g){favGroup=g;render()}
+function setFavSort(s){favSort=s;render()}
+function doUnfav(g,id){togglePcFavorite(g,id);render()}
+function render(){
+  document.getElementById('groups').innerHTML=Object.keys(GROUPS).map(function(k){return '<button class="btn '+(favGroup===k?'btn-primary':'btn-ghost')+'" style="padding:6px 14px" onclick="setFavGroup(\''+k+'\')">'+GROUPS[k]+'（'+pcFavCount(k)+'）</button>'}).join('');
+  var list=getPcFavorites()[favGroup]||[];
+  if(favGroup==='product'&&favSort==='price')list=list.slice().sort(function(a,b){return parseFloat(a.price.replace(/[^0-9.]/g,''))-parseFloat(b.price.replace(/[^0-9.]/g,''))});
+  var box=document.getElementById('rows');
+  if(favGroup==='product')box.innerHTML=favSortButtons()+list.map(function(x){return '<div class="product-card"><img src="'+x.img+'"><div style="flex:1"><b>'+x.name+'</b><div class="price" style="margin-top:6px">'+x.price+'</div><div class="muted" style="font-size:11px;margin-top:4px">收藏于 '+x.at+'</div></div><a class="btn btn-primary" href="'+x.url+'">查看详情</a><button class="btn btn-ghost unfav" data-group="product" data-id="'+x.id+'">取消收藏</button></div>'}).join('')||emptyBox('还没有收藏的商品','去逛商品','product-filter.html');
+  else if(favGroup==='shop')box.innerHTML=list.map(function(x){return '<div class="product-card"><div style="width:80px;height:60px;border-radius:8px;background:#FFF0EC;display:flex;align-items:center;justify-content:center"><i class="fas fa-store" style="color:#FF4D2D;font-size:22px"></i></div><div style="flex:1"><b>'+x.name+'</b><div class="muted" style="font-size:11px;margin-top:4px">'+x.desc+' · 关注于 '+x.at+'</div></div><a class="btn btn-primary" href="'+x.url+'">进入店铺</a><button class="btn btn-ghost unfav" data-group="shop" data-id="'+x.id+'">取消关注</button></div>'}).join('')||emptyBox('还没有关注的店铺','去发现店铺','market-material.html');
+  else box.innerHTML=list.map(function(x){return '<div class="product-card"><div style="width:80px;height:60px;border-radius:8px;background:#F0EBFF;display:flex;align-items:center;justify-content:center"><i class="fas fa-video" style="color:#7C3AED;font-size:22px"></i></div><div style="flex:1"><b>'+x.name+'</b><div class="muted" style="font-size:11px;margin-top:4px">'+x.desc+' · 收藏于 '+x.at+'</div></div><a class="btn btn-primary" href="'+x.url+'">查看详情</a><button class="btn btn-ghost unfav" data-group="video" data-id="'+x.id+'">取消收藏</button></div>'}).join('')||emptyBox('还没有收藏的视频','去看视频','video.html');
+}
+function favSortButtons(){return '<div style="margin-bottom:10px"><button class="btn '+(favSort==='latest'?'btn-primary':'btn-ghost')+'" style="padding:5px 12px" onclick="setFavSort(\''+'latest'+'\')">最新</button> <button class="btn '+(favSort==='price'?'btn-primary':'btn-ghost')+'" style="padding:5px 12px" onclick="setFavSort(\''+'price'+'\')">价格</button></div>'}
+function emptyBox(title,label,url){return '<div class="empty">'+title+'<div style="margin-top:12px"><a class="btn btn-primary" href="'+url+'">'+label+'</a></div></div>'}
+document.getElementById('rows').addEventListener('click',function(e){var b=e.target.closest('.unfav');if(b)doUnfav(b.dataset.group,b.dataset.id)});
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc3"></script>
+</body></html>

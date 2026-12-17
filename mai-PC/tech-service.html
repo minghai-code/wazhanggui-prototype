@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>技术共享 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="industry-services.html">产业链服务</a> / 技术共享</div>
+<div class="page-head"><div><h1>技术共享</h1><p>技术成果 · 技术需求 · 技术专家 · 我的对接</p></div></div>
+<div class="card"><div style="display:flex;gap:8px" id="tabs"></div></div>
+<div class="card" id="achieve"><table class="table"><thead><tr><th>技术成果</th><th>单位</th><th>领域</th><th>操作</th></tr></thead><tbody id="arows"></tbody></table></div>
+<div class="card" id="demand" style="display:none"><table class="table"><thead><tr><th>技术需求</th><th>发布方</th><th>预算</th><th>操作</th></tr></thead><tbody id="drows"></tbody></table></div>
+<div class="card" id="expert" style="display:none"><table class="table"><thead><tr><th>专家</th><th>领域</th><th>单位</th><th>联系方式</th></tr></thead><tbody id="erows"></tbody></table></div>
+<div class="card" id="myDealsCard"><div class="card-title"><i class="fas fa-handshake"></i>我的对接</div><div id="myDeals"></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var TABS=[['achieve','技术成果'],['demand','技术需求'],['expert','技术专家']];
+var cur='achieve';
+var ACHIEVE=[
+  {title:'智能袜机在线质检系统',org:'大唐智造',field:'智能制造',contact:'李工程师',phone:'0575-8888 1001'},
+  {title:'抗菌功能纤维整理工艺',org:'浙纺院',field:'功能材料',contact:'王教授',phone:'0575-8888 1002'},
+  {title:'袜品3D量脚定制技术',org:'袜艺研究院',field:'数字设计',contact:'陈高工',phone:'0575-8888 1003'}
+];
+var DEMANDS=[
+  {title:'袜口罗纹偏紧工艺改进',org:'诸暨华康针织',budget:'5万以内',contact:'周经理',phone:'0575-8888 2001'},
+  {title:'提花图案快速打样',org:'锦绣袜业工坊',budget:'10万以内',contact:'赵厂长',phone:'0575-8888 2002'}
+];
+var EXPERTS=[
+  {name:'李工程师',field:'袜机设备',org:'大唐智造',phone:'0575-8888 1001'},
+  {name:'王教授',field:'功能材料',org:'浙纺院',phone:'0575-8888 1002'}
+];
+var DEALS_KEY='buyerTechDeals',deals=[];
+try{deals=JSON.parse(localStorage.getItem(DEALS_KEY)||'[]')||[]}catch(e){deals=[]}
+var curDeal=null;
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(function(t){return '<button class="btn '+(cur===t[0]?'btn-primary':'btn-ghost')+'" onclick="switchTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');}
+function switchTab(t){cur=t;renderTabs();['achieve','demand','expert'].forEach(function(k){document.getElementById(k).style.display=k===t?'':'none'});}
+function renderRows(){
+  document.getElementById('arows').innerHTML=ACHIEVE.map(function(r,i){return '<tr><td>'+r.title+'</td><td>'+r.org+'</td><td>'+r.field+'</td><td><button class="btn btn-primary" onclick="openDeal(\'achieve\','+i+')">发起对接</button></td></tr>'}).join('');
+  document.getElementById('drows').innerHTML=DEMANDS.map(function(r,i){return '<tr><td>'+r.title+'</td><td>'+r.org+'</td><td>'+r.budget+'</td><td><button class="btn btn-primary" onclick="openDeal(\'demand\','+i+')">响应需求</button></td></tr>'}).join('');
+  document.getElementById('erows').innerHTML=EXPERTS.map(function(r){return '<tr><td>'+r.name+'</td><td>'+r.field+'</td><td>'+r.org+'</td><td><a class="btn btn-ghost" href="tel:'+r.phone.replace(/[^\d+]/g,'')+'"><i class="fas fa-phone"></i> '+r.phone+'</a></td></tr>'}).join('');
+}
+function renderDeals(){
+  var box=document.getElementById('myDeals');
+  box.innerHTML=deals.length?'<table class="table"><thead><tr><th>单号</th><th>类型</th><th>对接对象</th><th>联系人</th><th>状态</th><th>时间</th></tr></thead><tbody>'+deals.map(function(d){return '<tr><td>'+d.id+'</td><td>'+d.type+'</td><td>'+d.target+'</td><td>'+d.contact+' · '+d.phone+'</td><td><span class="tag tag-blue">'+d.status+'</span></td><td class="muted">'+d.createdAt+'</td></tr>'}).join('')+'</tbody></table>':'<div class="empty">暂无对接记录，发起对接后在这里查看联系方式与进展</div>';
+}
+function closeDeal(){var m=document.getElementById('dealMask');if(m)m.remove();curDeal=null;}
+function openDeal(kind,i){
+  var item=(kind==='achieve'?ACHIEVE:DEMANDS)[i];if(!item)return;
+  if(!requireLogin('技术对接'))return;
+  closeDeal();
+  curDeal={kind:kind,item:item};
+  var m=document.createElement('div');m.id='dealMask';
+  m.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(15,18,26,.45);display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML='<div style="width:480px;max-width:100%;background:#fff;border-radius:14px;padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">发起对接</b><button class="btn btn-ghost" style="padding:4px 10px" onclick="closeDeal()">关闭</button></div><div class="muted" style="font-size:12px;margin:10px 0 14px">'+(kind==='achieve'?'技术成果':'技术需求')+'：'+item.title+' · '+item.org+'</div><div class="form-row"><label>姓名 <em>*</em></label><input class="input" id="d_name" placeholder="您的姓名" value="李明"></div><div class="form-row"><label>单位 <em>*</em></label><input class="input" id="d_unit" placeholder="企业 / 机构名称" value="诸暨市袜业有限公司"></div><div class="form-row"><label>手机号 <em>*</em></label><input class="input" id="d_phone" maxlength="11" placeholder="11 位手机号" value="13812346688"></div><div class="form-row"><label>诉求 <em>*</em></label><textarea class="input" id="d_ask" rows="2" placeholder="简要说明合作诉求 / 可提供的能力"></textarea></div><div class="muted" id="dealMsg" style="font-size:12px;color:#DC2626;margin-bottom:8px"></div><button class="btn btn-primary" style="width:100%" onclick="submitDeal()">提交并查看对方联系方式</button></div>';
+  document.body.appendChild(m);
+}
+function submitDeal(){
+  if(!curDeal)return;
+  var name=document.getElementById('d_name').value.trim(),unit=document.getElementById('d_unit').value.trim(),phone=document.getElementById('d_phone').value.trim(),ask=document.getElementById('d_ask').value.trim(),msg=document.getElementById('dealMsg');
+  if(!name||!unit||!phone||!ask){msg.textContent='请完整填写姓名、单位、手机号和诉求';return;}
+  if(!/^1\d{10}$/.test(phone)){msg.textContent='请输入 11 位手机号';return;}
+  var item=curDeal.item,kind=curDeal.kind;
+  var d={id:'DJ'+Date.now().toString().slice(-8),type:kind==='achieve'?'成果':'需求',target:item.title,org:item.org,contact:item.contact,phone:item.phone,status:'待反馈',createdAt:new Date().toLocaleString(),name:name,unit:unit,myPhone:phone,ask:ask};
+  deals.unshift(d);
+  try{localStorage.setItem(DEALS_KEY,JSON.stringify(deals))}catch(e){}
+  renderDeals();
+  document.getElementById('dealMask').removeChild(document.getElementById('dealMask').firstChild);
+  var wrap=document.getElementById('dealMask');
+  wrap.innerHTML='<div style="width:460px;max-width:100%;background:#fff;border-radius:14px;padding:22px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">对接申请已提交</b><button class="btn btn-ghost" style="padding:4px 10px" onclick="closeDeal()">关闭</button></div><div class="muted" style="font-size:12px;margin-top:8px">对接单号 '+d.id+' · 已写入「我的对接」</div><div style="margin-top:12px;padding:14px;background:#F5F9FF;border:1px solid #DBEAFE;border-radius:10px;font-size:13px;line-height:2"><b>'+d.org+' · '+d.contact+'</b><br>电话：<b>'+d.phone+'</b><br><span class="muted" style="font-size:12px">请线下自行联系，谈完可在「我的对接」查看记录</span></div><div style="display:flex;gap:10px;margin-top:14px"><a class="btn btn-primary" style="flex:1;text-align:center" href="tel:'+d.phone.replace(/[^\d+]/g,'')+'"><i class="fas fa-phone"></i> 拨打电话</a><button class="btn btn-ghost" style="flex:1" onclick="closeDeal()">知道了</button></div></div>';
+  curDeal=null;
+}
+renderTabs();renderRows();renderDeals();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

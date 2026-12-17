@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>金融服务撮合 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="industry-services.html">产业链服务</a> / 金融服务撮合</div>
+<div class="page-head"><div><h1>金融服务撮合</h1><p>产品列表 · 申请方式在机构侧完成（只做入口导航，不收集资料）</p></div></div>
+<div class="card"><table class="table"><thead><tr><th>产品</th><th>机构</th><th>额度</th><th>期限</th><th>适用</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>温馨提示</div><div class="muted" style="font-size:12px;line-height:2">平台仅展示金融产品信息与机构入口，申请与资料提交在金融机构侧完成，平台不收集任何金融资料。</div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var ROWS=[
+  {name:'经营贷',org:'中国农业银行·诸暨支行',amount:'10万-500万',rate:'年化3.85%起',term:'1-5年',use:'设备采购 / 原料周转',entries:[{way:'H5',label:'前往农行企业掌银申请',url:'https://abchina.com/cn/business/loan'},{way:'电话',label:'拨打 0575-8878 1001',url:'0575-8878 1001'}]},
+  {name:'流水贷',org:'中国建设银行·大唐支行',amount:'5万-200万',rate:'年化4.2%起',term:'6个月-3年',use:'凭经营流水申请',entries:[{way:'H5',label:'前往建行「惠懂你」申请',url:'https://ccb.com/loan/flow'}]},
+  {name:'袜业信用贷',org:'诸暨农商银行',amount:'10万-100万',rate:'年化4.5%起',term:'1-3年',use:'袜业商户纯信用',entries:[{way:'线下',label:'查看大唐支行网点',url:'诸暨市大唐街道市场路 1 号'}]},
+  {name:'袜机融资租赁',org:'远东宏信租赁',amount:'50万-2000万',rate:'年化5%起',term:'2-5年',use:'袜机设备直租回租',entries:[{way:'H5',label:'前往机构在线预审',url:'https://fehorizon.com/equipment'}]}
+];
+var cur=-1;
+document.getElementById('rows').innerHTML=ROWS.map(function(r,i){return '<tr><td><b>'+r.name+'</b></td><td>'+r.org+'</td><td>'+r.amount+'<div class="muted" style="font-size:11px">'+r.rate+'</div></td><td>'+r.term+'</td><td>'+r.use+'</td><td><button class="btn btn-primary" onclick="openEntry('+i+')">查看申请入口</button></td></tr>'}).join('');
+function openEntry(i){
+  cur=i;var r=ROWS[i];
+  closeSheet();
+  var m=document.createElement('div');m.id='fmMask';
+  m.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(15,18,26,.45);display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML='<div style="width:460px;max-width:100%;background:#fff;border-radius:14px;padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">'+r.name+' · '+r.org+'</b><button class="btn btn-ghost" style="padding:4px 10px" onclick="closeSheet()">关闭</button></div><div class="muted" style="font-size:12px;line-height:2;margin:10px 0">额度 '+r.amount+' · '+r.rate+' · 期限 '+r.term+'<br>'+r.org+'提供官方申请渠道，资料在机构侧填写，平台不收集。</div><div style="display:grid;gap:8px">'+r.entries.map(function(e,j){return '<button class="btn btn-ghost" style="text-align:left" onclick="goEntry('+j+')"><i class="fas '+(e.way==='电话'?'fa-phone':'fa-arrow-up-right-from-square')+'" style="margin-right:6px"></i>'+e.label+'</button>'}).join('')+'</div><div id="fmInfo" class="muted" style="font-size:12px;margin-top:10px;color:#059669"></div></div>';
+  document.body.appendChild(m);
+}
+function closeSheet(){var m=document.getElementById('fmMask');if(m)m.remove();}
+function goEntry(j){
+  if(!requireLogin('申请对接'))return;
+  var e=ROWS[cur].entries[j];if(!e)return;
+  if(e.way==='电话'){location.href='tel:'+String(e.url).replace(/[^\d+]/g,'');return;}
+  if(e.way==='线下'){var info=document.getElementById('fmInfo');if(info)info.textContent='网点地址：'+e.url+'（工作日 8:30-17:00）';return;}
+  window.open(e.url,'_blank');
+}
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

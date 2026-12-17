@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>参观登记 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / <a href="expo.html">袜博会</a> / 参观登记</div>
+<div class="page-head"><div><h1>参观登记</h1><p>登记后等待审核；通过后生成入场码，现场核销后解锁全部资料</p></div><a class="btn btn-ghost" href="expo.html">返回展会首页</a></div>
+<div class="grid-2"><div class="card"><div class="card-title"><i class="fas fa-user-plus"></i>登记信息</div>
+<div class="form-row"><label>姓名 <em>*</em></label><input class="input" id="f_vName" placeholder="请输入姓名"></div>
+<div class="form-row"><label>企业名称 <em>*</em></label><input class="input" id="f_vCompany" placeholder="请输入企业名称"></div>
+<div class="form-row"><label>身份类型 <em>*</em></label><select id="f_vType"><option value="">请选择</option><option>采购商</option><option>经销商</option><option>电商卖家</option><option>设计师</option><option>游客</option></select></div>
+<div class="form-row"><label>手机号 <em>*</em></label><input class="input" id="f_vPhone" placeholder="11 位手机号"></div>
+<div class="form-row"><label>参观日期 <em>*</em></label><div><label style="margin-right:14px;font-size:12px"><input type="checkbox" class="visitor-date" value="2026-10-18"> 10.18</label><label style="margin-right:14px;font-size:12px"><input type="checkbox" class="visitor-date" value="2026-10-19"> 10.19</label><label style="font-size:12px"><input type="checkbox" class="visitor-date" value="2026-10-20"> 10.20</label></div></div>
+<div class="form-row"><label>关注品类</label><div><label style="margin-right:12px;font-size:12px"><input type="checkbox" class="visitor-interest" value="棉袜"> 棉袜</label><label style="margin-right:12px;font-size:12px"><input type="checkbox" class="visitor-interest" value="运动袜"> 运动袜</label><label style="font-size:12px"><input type="checkbox" class="visitor-interest" value="功能袜"> 功能袜</label></div></div>
+<div style="text-align:right;margin-top:16px"><button class="btn btn-primary" onclick="doVisitorSubmit()">提交登记</button></div></div>
+<div><div class="card" id="result"></div><div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>登记说明</div><p class="muted" style="font-size:12px;line-height:2">审核通过生成入场码；现场核销后状态为「已核销」，资料全部解锁。端上不提供取消登记入口。</p></div></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-expo.js"></script>
+<script>
+
+function doVisitorSubmit(){var r=submitExpoVisitor();if(r)renderResult()}
+function doVisitorAction(a){if(a==='approve')updateExpoVisitorStatus('approved');else if(a==='reject')updateExpoVisitorStatus('rejected','资料需补充');else if(a==='checkin')setExpoCheckedIn();else if(a==='again')updateExpoVisitorStatus('pending');renderResult()}
+function renderResult(){
+  var r=getExpoVisitorReg(),box=document.getElementById('result');
+  if(!r){box.innerHTML='<div class="card-title"><i class="fas fa-clipboard-list"></i>当前状态</div><div class="empty">尚未提交登记</div>';return}
+  var rowHTML='<table class="table"><tbody><tr><th style="width:100px">编号</th><td>'+r.id+'</td></tr><tr><th>姓名 / 企业</th><td>'+r.name+' · '+r.company+'</td></tr><tr><th>身份</th><td>'+r.type+'</td></tr><tr><th>状态</th><td>'+expoVisitorStatusTag(r.status)+'</td></tr><tr><th>参观日期</th><td>'+(r.dates||[]).join(' / ')+'</td></tr>'+(r.passCode?'<tr><th>入场码</th><td><b style="font-size:18px;letter-spacing:2px">'+r.passCode+'</b></td></tr>':'')+(r.rejectReason?'<tr><th>驳回原因</th><td class="price">'+r.rejectReason+'</td></tr>':'')+'</tbody></table>';
+  var acts=r.status==='pending'?'<button class="btn btn-primary" onclick="doVisitorAction(\'approve\')">模拟审核通过</button> <button class="btn btn-ghost" onclick="doVisitorAction(\'reject\')">模拟驳回</button>':(r.status==='approved'?'<button class="btn btn-primary" onclick="doVisitorAction(\'checkin\')">模拟现场核销</button>':(r.status==='rejected'?'<button class="btn btn-primary" onclick="doVisitorAction(\'again\')">修改后重新提交</button>':'<span class="muted">当前状态只读</span>'));
+  box.innerHTML='<div class="card-title"><i class="fas fa-clipboard-check"></i>当前状态</div>'+rowHTML+'<div style="margin-top:12px">'+acts+'</div>';
+}
+renderResult();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc3"></script>
+</body></html>

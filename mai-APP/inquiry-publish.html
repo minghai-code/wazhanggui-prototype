@@ -204,7 +204,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 <script>
 var tagEls=document.querySelectorAll('.tag-opt');
 tagEls.forEach(function(el){el.addEventListener('click',function(){el.classList.toggle('on')})});
-var toastTimer,certified=true;
+var toastTimer;
+var AUTH_KEY='buyerRealNameAuth';
+function isCertified(){try{var a=JSON.parse(localStorage.getItem(AUTH_KEY)||'null');return !!a&&a.status==='已认证'}catch(e){return false}}
+var certified=isCertified();
 function toast(msg){var t=document.getElementById('toast');document.getElementById('toastTxt').textContent=msg;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('on')},1600)}
 function renderCert(){
   var c=document.getElementById('certCard'),b=document.getElementById('publishBody');
@@ -219,10 +222,10 @@ function renderCert(){
     c.innerHTML='<div class="rounded-2xl px-3.5 py-4 flex items-center gap-2.5 shadow-soft" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)">'
       +'<i class="fas fa-lock text-amber-600 text-sm"></i>'
       +'<div class="flex-1"><p class="text-[12px] font-bold text-amber-700">未完成采购商实名认证</p><p class="text-[9px] text-amber-600/90 mt-0.5">完成实名认证后方可发布采购需求</p></div>'
-      +'<a href="inquiry.html" class="text-[11px] font-bold text-white px-3 py-1.5 rounded-lg" style="background:linear-gradient(135deg,#F59E0B,#D97706)" onclick="toast(\'实名认证线上入口尚未开放，请联系市场服务中心 0575-8878 1001\')">去认证</a></div>';
+      +'<a href="buyer-realname.html?from=inquiry-publish" class="text-[11px] font-bold text-white px-3 py-1.5 rounded-lg" style="background:linear-gradient(135deg,#F59E0B,#D97706)">去认证</a></div>';
   }
 }
-function toggleCert(){certified=!certified;renderCert();toast(certified?'已恢复为「已认证」（演示）':'已切换为「未认证」（演示）')}
+function toggleCert(){try{localStorage.removeItem(AUTH_KEY)}catch(e){}certified=false;renderCert();toast('已切换为「未认证」（演示）')}
 var needSample=false;
 function toggleNeedSample(){needSample=!needSample;var sw=document.getElementById('needSampleSw');sw.classList.toggle('on',needSample);document.getElementById('needSampleTip').style.display=needSample?'block':'none';}
 /* 发布方式切换（公开广场 / 定向邀请），默认公开广场 */

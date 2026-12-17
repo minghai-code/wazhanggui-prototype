@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>采购询价 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / 采购询价</div>
+<div id="certCard"></div>
+<div class="page-head"><div><h1>采购询价</h1><p>发布需求 · 商家报价 · 选标成交；公开需求不展示任何报价明细</p></div><button class="btn btn-primary" onclick="goPublish()"><i class="fas fa-plus"></i> 发布需求</button></div>
+<div class="card"><div style="display:flex;gap:8px;margin-bottom:14px"><button class="btn btn-primary" id="tabMypub" onclick="tab('mypub')">我的发布</button><button class="btn btn-ghost" id="tabPlaza" onclick="tab('plaza')">公开需求</button></div>
+<div id="mypub"><table class="table"><thead><tr><th>需求号</th><th>商品名称</th><th>品类</th><th>数量</th><th>最高单价</th><th>交期</th><th>状态</th><th>操作</th></tr></thead><tbody id="mypubRows"></tbody></table></div>
+<div id="plaza" style="display:none"><table class="table"><thead><tr><th>需求号</th><th>商品名称</th><th>品类</th><th>数量</th><th>发布时间</th><th>操作</th></tr></thead><tbody id="plazaRows"></tbody></table><p class="muted" style="font-size:11px;margin-top:12px">公开需求仅供浏览参考，竞价由卖家端参与，买家端不公开报价明细。</p></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var DEMANDS=[{"no":"XQ20261210001","name":"精梳棉商务男袜","cat":"男袜","qty":1000,"price":3.5,"lead":"15天","sample":"需定制样品","mode":"公开","status":"待报价","createdAt":"2026-12-10"},{"no":"XQ20261208002","name":"竹纤维抗菌男袜","cat":"男袜","qty":500,"price":4.2,"lead":"10天","sample":"不需要","mode":"邀请","status":"待报价","createdAt":"2026-12-08"},{"no":"XQ20261201003","name":"运动压缩跑步袜","cat":"运动袜","qty":300,"price":5.8,"lead":"12天","sample":"需定制样品","mode":"公开","status":"已成交","createdAt":"2026-12-01"}];
+function renderCert(){
+  var ok=isLogged()&&isCertified();
+  document.getElementById('certCard').innerHTML=ok
+    ?'<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px"><span class="tag tag-green">采购商实名已认证</span><span class="muted" style="font-size:12px">可发布需求、查看报价与选标成交</span></div>'
+    :'<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(90deg,#FFF7E6,#FFF0EC)"><span class="tag tag-red">未完成实名认证</span><span class="muted" style="font-size:12px">实名后方可发布需求与查看报价</span><button class="btn btn-primary" style="margin-left:auto" onclick="goCert()">去认证</button></div>';
+}
+function goCert(){location.href=isLogged()?'buyer-realname.html?from=inquiry':'login.html?redirect=inquiry.html'}
+function goPublish(){if(requireReal('inquiry-publish'))location.href='inquiry-publish.html'}
+function tab(t){
+  document.getElementById('mypub').style.display=t==='mypub'?'':'none';document.getElementById('plaza').style.display=t==='plaza'?'':'none';
+  document.getElementById('tabMypub').className='btn '+(t==='mypub'?'btn-primary':'btn-ghost');document.getElementById('tabPlaza').className='btn '+(t==='plaza'?'btn-primary':'btn-ghost');
+}
+document.getElementById('mypubRows').innerHTML=DEMANDS.map(function(d){return '<tr><td>'+d.no+'</td><td>'+d.name+'</td><td>'+d.cat+'</td><td>'+d.qty+'</td><td class="price">¥'+d.price.toFixed(2)+'</td><td>'+d.lead+'</td><td><span class="tag '+(d.status==='已成交'?'tag-green':'tag-blue')+'">'+d.status+'</span></td><td><a class="btn btn-ghost" href="inquiry-mypublish.html?no='+d.no+'">查看报价</a></td></tr>'}).join('');
+document.getElementById('plazaRows').innerHTML=DEMANDS.filter(function(d){return d.mode==='公开'}).map(function(d){return '<tr><td>'+d.no+'</td><td>'+d.name+'</td><td>'+d.cat+'</td><td>'+d.qty+'</td><td class="muted">'+d.createdAt+'</td><td><a class="btn btn-ghost" href="inquiry-demand.html?no='+d.no+'">查看详情</a></td></tr>'}).join('');
+renderCert();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

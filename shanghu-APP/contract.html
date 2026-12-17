@@ -48,6 +48,21 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
   </div>
 </div>
 
+<!-- 当前账号（手机号＝签署匹配键；2026-12-10 防冒签） -->
+<div class="px-3 mt-2">
+  <div class="bg-white rounded-2xl shadow-soft px-3.5 py-3 border border-indigo-100">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0"><i class="fas fa-mobile-screen text-indigo-500 text-xs"></i></div>
+      <div class="flex-1 min-w-0">
+        <p class="text-[11px] font-bold text-gray-800">当前账号 <span id="acctPhone" class="num">138****8000</span></p>
+        <p class="text-[9px] text-gray-400 mt-0.5">待签合同按登录手机号匹配；不匹配的不下发</p>
+      </div>
+      <span onclick="switchAccount()" class="text-[9px] text-indigo-600 bg-indigo-50 px-2 py-1 rounded"><i class="fas fa-arrows-rotate mr-0.5"></i>（演示）切换账号</span>
+    </div>
+    <p class="text-[9px] text-gray-400 mt-2 leading-relaxed"><i class="fas fa-shield-halved mr-1" style="color:#059669"></i>只展示部分信息用于辨认；演示模式任意填写两项即可核验通过，正式版按合同内完整信息比对防冒签。<span onclick="resetVerifyDemo()" class="text-indigo-600">重置演示</span></p>
+  </div>
+</div>
+
 <!-- 待签署 -->
 <div class="px-3 mt-2" data-ct="sign" id="signSection">
   <p class="text-[12px] font-bold text-gray-800 mb-2 px-1">待签署 <span class="text-gray-400 font-normal num" id="signCount">0</span></p>
@@ -76,6 +91,28 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 <div class="px-3 mt-3 mb-6" data-ct="all" style="display:none">
   <p class="text-[12px] font-bold text-gray-800 mb-2 px-1">全部记录 <span class="text-gray-400 font-normal">（含变更撤回 / 免签留痕 / 存量合同）</span></p>
   <div id="allList" class="space-y-2.5"></div>
+</div>
+
+<!-- 签署前身份核验（防冒签，2026-12-10） -->
+<div id="verifyMask" style="display:none" class="fixed inset-0 z-[210] flex items-end">
+  <div class="absolute inset-0" style="background:rgba(15,23,42,.5)" onclick="closeVerify()"></div>
+  <div class="relative w-full bg-white rounded-t-3xl p-4 pb-8" onclick="event.stopPropagation()">
+    <div class="w-10 h-1 rounded-full bg-gray-200 mx-auto mb-3"></div>
+    <p class="text-[15px] font-extrabold text-gray-900 text-center" id="verifyTitle">核验签署人身份</p>
+    <p class="text-[10px] text-gray-400 text-center mt-1" id="verifySub">演示模式：任意填写两项即可通过</p>
+    <div class="rounded-xl p-3 mt-3" style="background:#EEF2FF;border:1px solid #C7D2FE">
+      <p class="text-[10px] font-bold" style="color:#4338CA"><i class="fas fa-circle-info mr-1"></i>仅供辨认的碎片信息</p>
+      <p id="verifyHint" class="text-[10px] text-gray-600 mt-1 leading-relaxed"></p>
+    </div>
+    <div id="verifyFields" class="mt-3 space-y-2"></div>
+    <p id="verifyErr" class="text-[10px] text-red-500 mt-2 leading-relaxed" style="display:none"></p>
+    <p id="verifyTry" class="text-[9px] text-gray-400 mt-1 num"></p>
+    <div class="flex gap-2 mt-3">
+      <a onclick="closeVerify()" class="flex-1 py-3 rounded-xl border border-gray-200 text-[13px] text-gray-600 text-center font-medium">取消</a>
+      <a onclick="doVerify()" id="verifyBtn" class="flex-1 py-3 rounded-xl text-white text-[13px] font-bold text-center" style="background:linear-gradient(135deg,#6366F1,#4F46E5)">验证并继续签署</a>
+    </div>
+    <p class="text-[9px] text-gray-400 mt-2 leading-relaxed">核验通过后才能进入手写签名；核验结果仅本次页面有效，刷新需重新输入。</p>
+  </div>
 </div>
 
 <!-- 手写签名面板 -->
@@ -134,6 +171,7 @@ var DATA={
     no:'HT2026-0002',volume:'69-14',shop:'2F-B12 档口',area:'40㎡',floor:'B区2层',
     rent:'¥128,000',year:'2025.09.01–2026.08.31',state:'变更中',ver:'v1',
     signDate:'2025-08-28',subject:'enterprise',corpName:'大唐袜业旗舰',
+    phone:'13800008000',signerName:'李明',usccPrefix:'91330681',idPrefix:'330281',
     change:{
       id:'BG2026-0012',type:'租金 + 租期调整',initiator:'何静（合同专员）',
       expect:'2026-11-15',state:'待签署',round:2,
@@ -146,9 +184,18 @@ var DATA={
   'HT2026-0001':{
     no:'HT2026-0001',volume:'69-10',shop:'1F-A08 档口',area:'50㎡',floor:'A栋1层',
     rent:'¥153,600',year:'2026.09.01–2027.08.31',state:'待商户签字',ver:'v2',
-    signDate:'',subject:'enterprise',corpName:'大唐袜业旗舰',
-    change:{id:'',type:'主体信息变更（个人 → 企业）',initiator:'何静（合同专员）',expect:'2026-11-08',state:'待签署',round:1,
-      fields:[['承租方','李老板（个人）','大唐袜业旗舰（企业）']]}
+    signDate:'',subject:'person',name:'李明',corpName:'',
+    phone:'13800008000',signerName:'李明',idPrefix:'330281',usccPrefix:'',
+    change:{id:'',type:'承租方姓名更正（个人）',initiator:'何静（合同专员）',expect:'2026-11-08',state:'待签署',round:1,
+      fields:[['承租方','李老板（个人）','李明（个人）']]}
+  },
+  /* ②-b 另一账号的待签（切换账号后才可见，验证手机号过滤） */
+  'HT2026-0003':{
+    no:'HT2026-0003',volume:'70-18',shop:'3F-C06 档口',area:'36㎡',floor:'C栋3层',
+    rent:'¥106,000',year:'2026.09.01–2027.08.31',state:'待商户签字',ver:'v1',
+    signDate:'',subject:'enterprise',corpName:'诸暨宏远针织',
+    phone:'13700006677',signerName:'王芳',usccPrefix:'91330681',idPrefix:'330281',
+    change:{id:'',type:'新签合同',initiator:'何静（合同专员）',expect:'2026-12-20',state:'待签署',round:1,fields:[]}
   },
   /* ③ 已生效（合同变更流程中，商户已签待审） */
   'HT2025-0102':{
@@ -213,11 +260,41 @@ function effectiveStateLabel(c){
   return {text:'已生效',fg:'#047857',bg:'#D1FAE5'};
 }
 
-/* ---------- 待签署列表 ---------- */
+/* ---------- 当前登录账号（手机号＝合同签署匹配键）与脱敏工具 ---------- */
+var ACCT_KEY='sh_profile_personal',DEF_PHONE='13800008000',ALT_PHONE='13700006677';
+function currentPhone(){
+  try{
+    var p=JSON.parse(localStorage.getItem(ACCT_KEY)||'{}').phone;
+    return /^1\d{10}$/.test(p)?p:DEF_PHONE;
+  }catch(e){return DEF_PHONE}
+}
+function maskPhone(p){return p.slice(0,3)+'****'+p.slice(-4)}
+function maskName(n){return n?String(n).charAt(0)+'**':'—'}
+function maskCorp(n){return n?String(n).slice(0,4)+'**':'—'}
+function maskId(v){return v&&String(v).length>=6?String(v).slice(0,6)+'********':'—'}
+function maskUscc(v){return v&&String(v).length>=8?String(v).slice(0,8)+'**********':'—'}
+/* 演示模式只保留脱敏前缀，源码不放完整证件号 / 统一社会信用代码 */
+function identitySnippet(c){
+  return c.subject==='enterprise'
+    ? '企业 · '+maskCorp(c.corpName)+' · 统一社会信用代码 '+(c.usccPrefix||'—')+'**********'
+    : '个人 · '+maskName(c.signerName)+' · 身份证号 '+(c.idPrefix||'—')+'********';
+}
+function renderAccount(){var el=document.getElementById('acctPhone');if(el)el.textContent=maskPhone(currentPhone());}
+function switchAccount(){
+  var next=currentPhone()===DEF_PHONE?ALT_PHONE:DEF_PHONE;
+  var o={};try{o=JSON.parse(localStorage.getItem(ACCT_KEY)||'{}')||{}}catch(e){}
+  o.phone=next;
+  try{localStorage.setItem(ACCT_KEY,JSON.stringify(o))}catch(e){}
+  renderAccount();renderSign();toast('（演示）已切换为登录账号 '+maskPhone(next));
+}
+function resetVerifyDemo(){fails={};unlocked={};toast('（演示）已重置核验次数与解锁状态')}
+
+/* ---------- 待签署列表（按当前账号手机号过滤） ---------- */
 function signItems(){
-  var out=[];
+  var phone=currentPhone(),out=[];
   Object.keys(DATA).forEach(function(k){
     var c=DATA[k];
+    if(c.phone!==phone)return;
     if(c.state==='待商户签字') out.push({c:c,kind:'main'});
     else if(c.change && c.change.state==='待签署') out.push({c:c,kind:'change'});
   });
@@ -235,6 +312,9 @@ function renderSign(){
         + '<p class="text-[10px] text-gray-400 num">'+ch.id+'（主合同 '+c.no+'）</p>'
       : '<p class="text-[13px] font-bold text-gray-800">商铺租赁合同 <span class="text-[9px] text-indigo-500 bg-indigo-50 px-1 py-0.5 rounded align-middle">'+c.ver+'</span></p>'
         + '<p class="text-[10px] text-gray-400 num">'+c.no+' · 卷 '+c.volume+'</p>';
+    var ident='<div class="mx-3.5 mb-2 rounded-lg px-2.5 py-2" style="background:#EEF2FF;border:1px solid #E0E7FF">'
+      +'<p class="text-[9px] font-bold" style="color:#4338CA"><i class="fas fa-user-shield mr-1"></i>签署人（脱敏 · 仅供辨认）</p>'
+      +'<p class="text-[10px] text-gray-700 mt-0.5">'+identitySnippet(c)+'</p></div>';
     var meta='<div class="px-3.5 pb-2 text-[10px] text-gray-500 flex flex-wrap gap-x-3 gap-y-1">'
       +'<span><i class="fas fa-user-tie text-[9px] mr-0.5"></i>发起人：'+(ch.initiator||'何静（合同专员）')+'</span>'
       +'<span><i class="fas fa-calendar-check text-[9px] mr-0.5"></i>期望生效：'+(ch.expect||'—')+'</span></div>';
@@ -258,13 +338,13 @@ function renderSign(){
       +  '<div class="flex items-center gap-2 min-w-0"><div class="w-9 h-9 rounded-lg bg-indigo-50 flex items-center justify-center flex-shrink-0"><i class="fas '+(isChange?'fa-file-pen':'fa-file-signature')+' text-indigo-500 text-sm"></i></div><div class="min-w-0">'+head+'</div></div>'
       +  '<span class="bg-amber-100 text-amber-600 text-[9px] font-bold px-1.5 py-0.5 rounded flex-shrink-0">待商户签字</span>'
       +'</div>'
-      + meta
+      + ident + meta
       +'<div class="px-3.5 pb-2"><p class="text-[10px] text-gray-500 mb-1">变更内容 <span class="text-gray-400">（一次签署即生效，共 '+((ch.fields||[]).length)+' 处）</span></p>'
       +  '<div class="rounded-lg px-2.5 py-2" style="background:#F8FAFC">'+diff+'</div></div>'
       + reject + remind + sealTip
       +'<div class="flex gap-2 px-3.5 pb-3">'
       +  '<a href="contract-detail.html?no='+c.no+(isChange?'&bg='+ch.id:'')+'" class="flex-1 py-2.5 rounded-lg border border-gray-200 text-[12px] text-gray-600 text-center"><i class="fas fa-file-lines text-[10px]"></i> 查看全文</a>'
-      +  '<a onclick="openSign(\''+c.no+'\','+(isChange?1:0)+')" class="flex-[1.5] py-2.5 rounded-lg text-white text-[12px] font-bold text-center" style="background:linear-gradient(135deg,#6366F1,#4F46E5)">'+(isChange?'签署变更协议 '+newVer:'去签署（手写签名）')+'</a>'
+      +  '<a onclick="requestSign(\''+c.no+'\','+(isChange?1:0)+')" class="flex-[1.5] py-2.5 rounded-lg text-white text-[12px] font-bold text-center" style="background:linear-gradient(135deg,#6366F1,#4F46E5)">'+(isChange?'核验并签署 '+newVer:'核验并签署（手写）')+'</a>'
       +'</div></div>';
   }).join('');
   document.getElementById('signNone').style.display=items.length?'none':'block';
@@ -388,6 +468,48 @@ function switchCt(tab,el){
 /* ---------- 签名（含正文阅读 + 附件逐份同意；待办 #74 A5 / A6） ---------- */
 var signCtx=null,signing=false,signPad=document.getElementById('signPad'),signTarget=null;
 var agree={a:false,b:false};
+/* 核验态：只存内存，按合同号隔离；刷新/退出即失效（2026-12-10 防冒签） */
+var verifyTarget=null,fails={},unlocked={};
+
+function vfld(label,id,ph,max){
+  return '<div><label class="block text-[11px] font-medium text-gray-700 mb-1">'+label+' <b class="text-red-500">*</b></label>'
+    +'<input id="'+id+'" type="text" maxlength="'+(max||30)+'" placeholder="'+ph+'" class="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-[12px] text-gray-800 outline-none focus:border-indigo-400">'
+    +'</div>';
+}
+function showVerifyErr(msg){var e=document.getElementById('verifyErr');e.textContent=msg;e.style.display=msg?'block':'none';}
+function requestSign(no,isChange){
+  var c=DATA[no];if(!c)return;
+  var hasIdentity=c.subject==='enterprise'?!!c.usccPrefix:!!c.idPrefix;
+  if(!hasIdentity){toast('该合同身份信息待补全，请联系合同专员');return}
+  if(unlocked[no]){openSign(no,isChange);return}
+  verifyTarget={no:no,isChange:!!isChange};
+  var ent=c.subject==='enterprise';
+  document.getElementById('verifyTitle').textContent=ent?'核验签署人身份（企业）':'核验签署人身份（个人）';
+  document.getElementById('verifySub').textContent=(isChange&&c.change&&c.change.id?'变更协议 '+c.change.id+' · ':'合同 '+no+' · ')+'演示模式：任意填写两项即可通过';
+  document.getElementById('verifyHint').textContent=identitySnippet(c);
+  document.getElementById('verifyFields').innerHTML=ent
+    ? vfld('法定代表人','vf1','请输入合同上的法定代表人姓名',30)+vfld('统一社会信用代码','vf2','请输入 18 位统一社会信用代码',18)
+    : vfld('姓名','vf1','请输入合同上的姓名',30)+vfld('身份证号','vf2','请输入 18 位身份证号',18);
+  document.getElementById('verifyTry').textContent='尝试 '+(fails[no]||0)+'/3';
+  showVerifyErr('');
+  document.getElementById('verifyMask').style.display='flex';
+}
+function closeVerify(){document.getElementById('verifyMask').style.display='none';}
+function doVerify(){
+  var t=verifyTarget,c=DATA[(t||{}).no];if(!t||!c)return;
+  var n=fails[t.no]||0;
+  if(n>=3){showVerifyErr('尝试次数过多，本次请停止操作；如需协助请联系合同专员');return}
+  var v1=(document.getElementById('vf1').value||'').trim();
+  var v2=(document.getElementById('vf2').value||'').trim().toUpperCase().replace(/\s/g,'');
+  if(!v1||!v2){showVerifyErr('请填写两项信息后再验证');return;}
+  /* 演示模式：不做精确比对，任意非空即通过，便于内部评审直接走流程。
+     正式版在此处比对：个人 = c.signerName + c.idno；企业 = c.signerName + c.uscc；
+     失败时沿用 fails 计数与统一错误文案（当前演示不会触发）。 */
+  unlocked[t.no]=true;
+  closeVerify();
+  toast('身份核验通过，请阅读合同并完成签名');
+  openSign(t.no,t.isChange);
+}
 
 function openSign(no,isChange){
   signTarget={no:no,isChange:!!isChange};
@@ -447,11 +569,14 @@ function submitSign(){
   var t=signTarget||{};
   var c=DATA[t.no];
   var at=nowStr();
-  var phone=(c&&c.phone)||'137****6677';
-  /* 签署留痕：勾选时间 + 送达手机号（详情页读取） */
+  var phone=(c&&c.phone)||DEF_PHONE;
+  var subject=(c&&c.subject)||'person';
+  /* 签署留痕：核验时间 + 匹配手机号 + 主体类型（不写明文证件 / 信用代码）+ 勾选时间 + 送达手机号 */
   try{
-    localStorage.setItem('sh_agree_'+t.no,JSON.stringify({at:at,phone:phone,items:['大唐袜子市场管理公约','地址确认书']}));
+    localStorage.setItem('sh_ct_verify_'+t.no,JSON.stringify({at:at,phone:phone,subject:subject,result:'通过'}));
+    localStorage.setItem('sh_agree_'+t.no,JSON.stringify({at:at,phone:phone,subject:subject,verifyAt:at,verifyPhone:phone,items:['大唐袜子市场管理公约','地址确认书']}));
   }catch(e){}
+  delete unlocked[t.no];
   closeSign();
   if(c&&c.change&&t.isChange){
     c.change.state='已签待审';
@@ -463,7 +588,7 @@ function submitSign(){
     c.change.state='已签待审';
     c.agreeAt=at;
   }
-  toast('已同意附件并完成签署（'+at+' · '+phone+'）· 待合同专员审核，以盖章纸质件归档为准');
+  toast('已核验身份并完成签署（'+at+' · '+maskPhone(phone)+'）· 待合同专员审核，以盖章纸质件归档为准');
   renderAll();renderSign();renderActive();
   switchCt('active',document.getElementById('ct-active'));
 }
@@ -472,7 +597,8 @@ signPad.addEventListener('pointermove',function(e){if(signing&&signCtx){signCtx.
 signPad.addEventListener('pointerup',function(){signing=false;refreshSubmit();});
 signPad.addEventListener('pointerleave',function(){signing=false;refreshSubmit();});
 
-renderSign();renderActive();renderHistory();renderAll();
+renderAccount();renderSign();renderActive();renderHistory();renderAll();
 </script>
+<script src="../shared/page-prd.js?v=20261210"></script>
 </body>
 </html>

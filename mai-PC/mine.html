@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>我的 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li class="active"><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="card" style="margin-top:16px;background:linear-gradient(135deg,#FF6B35,#FF4D2D 45%,#FF2D78);color:#fff;padding:24px 28px">
+  <div style="display:flex;align-items:center;gap:18px">
+    <div style="width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:26px"><i class="fas fa-user"></i></div>
+    <div style="flex:1">
+      <div style="display:flex;align-items:center;gap:10px"><span id="userName" style="font-size:20px;font-weight:800">李老板</span><span id="authBadge" class="tag" style="background:rgba(255,255,255,.22);color:#fff">已认证</span></div>
+      <div id="userPhone" style="opacity:.8;font-size:12px;margin-top:4px">138****8888</div>
+      <div style="display:flex;gap:10px;margin-top:8px"><a href="membership.html" class="tag" style="background:rgba(255,255,255,.2);color:#fff">信用4级</a><a href="membership.html" class="tag" style="background:rgba(255,255,255,.2);color:#fff">金牌买家</a></div>
+    </div>
+    <a href="checkin.html" class="btn" style="background:rgba(255,255,255,.18);color:#fff"><i class="fas fa-calendar-check"></i> 签到</a>
+  </div>
+</div>
+<div id="realnameCard" class="card" style="padding:14px 18px"></div>
+<div class="card"><div class="card-title"><i class="fas fa-receipt"></i>我的订单 <a href="orders.html?status=all" class="muted" style="margin-left:auto;font-size:12px">全部订单 ›</a></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px" id="orderStats"></div>
+</div>
+<div class="grid-2">
+  <div class="card"><div class="card-title"><i class="fas fa-layer-group"></i>采购管理</div><div id="purchase"></div></div>
+  <div><div class="card"><div class="card-title"><i class="fas fa-store"></i>商家服务</div><div id="merchant"></div></div>
+    <div class="card"><div class="card-title"><i class="fas fa-wrench"></i>工具服务</div><div id="tools"></div></div></div>
+</div>
+<div class="muted" style="text-align:center;font-size:11px;padding:10px 0">袜掌柜买家版 v1.0.0</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-user.js"></script>
+<script>
+
+function linkRow(i){return '<a href="'+i.url+'" style="display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #F0EAF9"><i class="'+i.icon+'" style="color:#FF4D2D;width:20px;text-align:center"></i><div style="flex:1"><b style="font-size:13px">'+i.name+'</b><div class="muted" style="font-size:11px;margin-top:2px">'+i.desc+'</div></div><i class="fas fa-chevron-right muted" style="font-size:10px"></i></a>';}
+function render(){
+  var a=pcAuthLabel(),u=currentUser(),rn=read('buyerRealNameAuth');
+  document.getElementById('userName').textContent=u.name||'李老板';
+  document.getElementById('userPhone').textContent=u.phone?maskPhone(u.phone):'138****8888';
+  document.getElementById('realnameCard').innerHTML=rn&&rn.status==='已认证'
+    ?'<div style="display:flex;align-items:center;gap:12px"><span class="tag tag-green">已实名认证</span><span style="font-size:13px">'+rn.name+' · '+maskId(rn.idNo)+'</span><a class="btn btn-ghost" style="margin-left:auto" href="buyer-realname.html">查看详情</a></div>'
+    :'<div style="display:flex;align-items:center;gap:12px"><span class="tag tag-red">未实名认证</span><span class="muted" style="font-size:12px">实名后可发布询价、查看报价与选标成交</span><a class="btn btn-primary" style="margin-left:auto" href="buyer-realname.html">去认证</a></div>';
+  var stats=[['待付款','unpaid','2'],['待发货','unshipped','0'],['待收货','unreceived','1'],['待评价','unreviewed','3'],['售后','aftersale','0']];
+  document.getElementById('orderStats').innerHTML=stats.map(function(s){return '<a href="orders.html?status='+s[1]+'" class="card" style="margin:0;text-align:center;padding:14px"><div class="price" style="font-size:20px">'+s[2]+'</div><div class="muted" style="font-size:11px;margin-top:4px">'+s[0]+'</div></a>'}).join('');
+  document.getElementById('purchase').innerHTML=[
+    {name:'我的收藏',desc:'收藏的商品 · 关注的店铺',url:'favorites.html',icon:'fas fa-heart'},
+    {name:'询价管理',desc:'我的发布 · 公开需求',url:'inquiry.html',icon:'fas fa-comments'},
+    {name:'拼单记录',desc:'我发起的 / 我参与的',url:'group-records.html',icon:'fas fa-users'},
+    {name:'定制管理',desc:'个性定制 · 企业批量 · 报价对比',url:'custom-demand.html',icon:'fas fa-shirt'},
+    {name:'我的活动',desc:'研学 · 袜博会 · 报名记录',url:'activity.html',icon:'fas fa-calendar-star'}
+  ].map(linkRow).join('');
+  document.getElementById('merchant').innerHTML=linkRow({name:'申请线上开店',desc:'开通店铺 · 上架卖货',url:'merchant-open-shop.html',icon:'fas fa-store'});
+  document.getElementById('tools').innerHTML=[
+    {name:'消息中心',desc:'订单 · 定制报价 · 拼单 · 物流',url:'messages.html',icon:'fas fa-bell'},
+    {name:'收货地址',desc:'管理收货地址 · 设默认',url:'address.html',icon:'fas fa-location-dot'},
+    {name:'投诉建议',desc:'市场管理 · 商铺服务 · 环境设施',url:'complaint.html',icon:'fas fa-bullhorn'},
+    {name:'帮助中心',desc:'常见问题 · 使用指引',url:'help.html',icon:'fas fa-circle-question'},
+    {name:'设置',desc:'通知 · 隐私 · 关于我们',url:'settings.html',icon:'fas fa-gear'}
+  ].map(linkRow).join('');
+}
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

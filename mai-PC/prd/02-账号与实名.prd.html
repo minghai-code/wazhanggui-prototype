@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>账号与实名 · 买家端 PC 页面说明 · 页面 PRD</title><style>
+:root{--fg:#1F2430;--muted:#64748B;--line:#E9EDF3}
+*{box-sizing:border-box}
+body{margin:0;padding:26px 32px 90px;background:#fff;color:var(--fg);
+ font:14px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+h1{font-size:20px;margin:0 0 6px}
+h2{font-size:17px;margin:34px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:15px;margin:22px 0 10px}
+h4{font-size:14px;margin:18px 0 8px;color:#334155}
+p{margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#F8FAFC;font-weight:700}
+tr:nth-child(even) td{background:#FCFDFE}
+code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:12px;
+ font-family:ui-monospace,Menlo,Consolas,monospace;color:#B91C1C}
+pre.code{background:#0F172A;color:#E2E8F0;padding:14px 16px;border-radius:10px;overflow:auto;font-size:12px}
+pre.code code{background:none;color:inherit;padding:0}
+blockquote{margin:10px 0;padding:10px 14px;background:#EFF6FF;border-left:3px solid #60A5FA;
+ border-radius:0 8px 8px 0;color:#334155;font-size:13px}
+ul,ol{margin:8px 0;padding-left:22px}
+li{margin:3px 0}
+hr{border:0;border-top:1px dashed var(--line);margin:22px 0}
+a{color:#2563EB;text-decoration:none}
+.meta{font-size:12px;color:var(--muted);margin:0 0 20px}
+.vtitle{font-size:18px;font-weight:800;margin:0 0 4px}
+details.fam{margin:12px 0 20px;border:1px solid var(--line);border-radius:10px;background:#F8FAFC;padding:0 14px}
+details.fam summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:700;color:#334155}
+details.fam[open]{padding-bottom:10px}
+.vnav{display:flex;justify-content:space-between;margin-top:34px;padding-top:14px;border-top:1px dashed var(--line);font-size:13px}
+</style></head><body>
+<div class="meta">由 <code>mai-PC/prd/02-账号与实名.md</code> 生成，勿手改；改文档请改 md 后重跑 build-prd。</div>
+<h1>账号与实名 · 买家端 PC 页面说明</h1>
+<blockquote>端：<code>mai-PC</code>　｜　模块：账号与实名　｜　版本：v1.0（2026-12-01）　｜　基线：App F08 实名认证 + 全端登录墙裁决</blockquote>
+<h2 id="p1">1. 页面清单</h2>
+<table><thead><tr><th>页面</th><th>文件</th><th>目标</th></tr></thead><tbody><tr><td>登录</td><td><code>login.html</code></td><td>PC 顶部「登录」入口；手机号 + 验证码/密码原型登录</td></tr><tr><td>注册</td><td><code>register.html</code></td><td>PC 顶部「免费注册」入口；创建本地账号</td></tr><tr><td>实名认证</td><td><code>buyer-realname.html</code></td><td>采购商实名表单 / 成功记录 / 只读态</td></tr></tbody></table>
+<h2 id="p2">2. 数据对象</h2>
+<table><thead><tr><th>对象</th><th>localStorage key</th><th>字段</th></tr></thead><tbody><tr><td>登录态</td><td><code>buyerAuth</code></td><td><code>status</code>（<code>logged-out</code> / <code>logged-in</code>）、<code>phone</code>、<code>name</code>、<code>loginAt</code></td></tr><tr><td>实名记录</td><td><code>buyerRealNameAuth</code></td><td><code>status</code>、<code>name</code>、<code>idNo</code>、<code>phone</code>、<code>certNo</code>、<code>certifiedAt</code></td></tr></tbody></table>
+<p>实名证件号与手机号在页面展示时必须脱敏；完整值只存在本地记录中，不显示在只读卡上。</p>
+<h2 id="p3">3. 登录墙</h2>
+<table><thead><tr><th>动作</th><th>未登录表现</th></tr></thead><tbody><tr><td>加进货单 / 立即购买 / 我的订单 / 收藏 / 消息</td><td>跳 <code>login.html?redirect=&lt;当前页&gt;</code>；登录后回跳</td></tr><tr><td>发布询价 / 看报价 / 选标成交</td><td>先登录，再走实名卡点</td></tr><tr><td>报名 / 展位申请 / 开店申请</td><td>跳登录；登录后继续原动作</td></tr><tr><td>浏览商品/榜单/资讯</td><td>不拦截</td></tr></tbody></table>
+<h2 id="p4">4. 实名卡点</h2>
+<table><thead><tr><th>场景</th><th>处理</th></tr></thead><tbody><tr><td>未实名发布询价</td><td>跳 <code>buyer-realname.html?from=inquiry</code></td></tr><tr><td>未实名查看报价</td><td>提示实名后可查看，跳实名页</td></tr><tr><td>未实名选标成交</td><td>拦截并跳实名页</td></tr><tr><td>已实名进入实名入口</td><td>展示只读态，无输入框与提交按钮</td></tr><tr><td>实名信息展示</td><td>姓名、脱敏证件号、脱敏手机号、认证编号、认证时间，全部只读</td></tr></tbody></table>
+<h2 id="p5">5. 验收</h2>
+<ul><li>未登录点交易动作跳登录；登录后回到原页面。</li><li>未实名点询价动作跳实名页；提交后生成认证编号。</li><li>已实名时实名页无可见输入框与提交按钮。</li><li>顶部工具栏显示真实登录状态，不再全部 <code>href="#"</code>。</li></ul>
+</body></html>

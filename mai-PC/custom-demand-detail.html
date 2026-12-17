@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>定制需求详情 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="custom-demand.html">我的定制需求</a> / 定制需求详情</div><div id="main"></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var LIST=JSON.parse(localStorage.getItem('buyerCustoms')||'null')||[
+  {id:'CP20261210001',title:'藏青条纹商务袜',qty:500,status:'待报价',method:'先打样后大货'},
+  {id:'CP20261205002',title:'儿童卡通袜',qty:1000,status:'已成交',quote:0,method:'直接大货'}
+];
+var QUOTES=[
+  {shop:'大唐精工袜业',price:'¥3.20',deliver:'12天',sample:'免费寄样'},
+  {shop:'诸暨华康针织',price:'¥3.35',deliver:'15天',sample:'收费寄样'}
+];
+var c=LIST.filter(function(x){return x.id===getParam('id')})[0]||LIST[0];
+function saveList(){try{localStorage.setItem('buyerCustoms',JSON.stringify(LIST))}catch(e){}}
+function render(){
+  var done=c.status==='已成交';
+  var orderNo='CZ'+String(c.id||'').replace(/^CP/,'');
+  document.getElementById('main').innerHTML='<div class="card"><div class="page-head" style="margin-bottom:0"><div><h1 style="font-size:20px">'+c.title+'</h1><p>'+c.id+' · 个性定制</p></div><span class="tag '+(done?'tag-green':'tag-blue')+'">'+c.status+'</span></div><div class="summary" style="margin-top:14px"><div><span>采购数量</span><b>'+c.qty+'</b></div><div><span>定制方式</span><b>'+c.method+'</b></div></div></div>'+
+  '<div class="card"><div class="card-title"><i class="fas fa-list"></i>商家报价</div><table class="table"><thead><tr><th>商家</th><th>单价</th><th>交期</th><th>样品</th><th>操作</th></tr></thead><tbody>'+
+  QUOTES.map(function(q,i){
+    var op=done?(c.quote===i?'<a class="btn btn-ghost" href="order-detail.html?id='+orderNo+'">查看订单</a>':'<span class="muted">未中选</span>'):'<button class="btn btn-primary" onclick="selectQuote('+i+')">选标成交</button>';
+    return '<tr><td>'+q.shop+'</td><td class="price">'+q.price+'</td><td>'+q.deliver+'</td><td>'+q.sample+'</td><td>'+op+'</td></tr>';
+  }).join('')+'</tbody></table></div>';
+}
+function selectQuote(i){
+  if(!requireReal('custom-demand-detail'))return;
+  if(c.status==='已成交')return;
+  var q=QUOTES[i];if(!q)return;
+  c.status='已成交';c.quote=i;saveList();render();
+}
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

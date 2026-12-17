@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>市场导览 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="market-socks.html">袜子市场</a> / 市场导览</div>
+<div class="page-head"><div><h1>市场导览</h1><p>楼层导航 · 搜索 · 品类筛选 · 商铺分布</p></div><a class="btn btn-ghost" href="market-socks.html?view=offline">返回线下市场</a></div>
+<div class="card"><div style="display:flex;gap:8px" id="floors"></div></div>
+<div class="grid-2">
+  <div class="card"><div class="card-title"><i class="fas fa-search"></i>搜索与筛选</div>
+    <input class="input" id="kw" placeholder="搜索商铺 / 品类 / 铺位号" oninput="searchShop(this.value)">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px" id="cats"></div>
+    <div id="searchResult" style="margin-top:12px"></div>
+  </div>
+  <div class="card"><div class="card-title"><i class="fas fa-building"></i><span id="floorTitle">1F 袜子批发区</span></div><div id="mapArea"></div></div>
+</div>
+<div class="card"><div class="card-title"><i class="fas fa-store"></i>热门商铺推荐</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px" id="hotShops"></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var titles={1:'1F 袜子批发区',2:'2F 品牌馆',4:'B1 停车场'};
+var stats={1:'46家商铺 · 3家空闲',2:'28家品牌 · 2家空闲',4:'120个车位 · 剩余38个'};
+var labels={all:'全部',men:'男袜',women:'女袜',kids:'童袜',sport:'运动袜',fashion:'时尚袜',function:'功能袜'};
+var floor=1;
+var SHOPS={
+  1:[{no:'1F-A08',name:'大唐自有品牌旗舰店',cat:'男袜'},{no:'1F-A12',name:'暖足坊袜业',cat:'女袜'},{no:'1F-B03',name:'动力袜业工厂',cat:'运动袜'},{no:'1F-B12',name:'花样年华袜业',cat:'女袜'},{no:'1F-C05',name:'纤足袜业直供',cat:'童袜'}],
+  2:[{no:'2F-A05',name:'浪莎品牌馆',cat:'男袜'},{no:'2F-A09',name:'梦娜品牌馆',cat:'女袜'},{no:'2F-B02',name:'耐尔品牌馆',cat:'运动袜'},{no:'2F-B08',name:'情怡品牌馆',cat:'功能袜'}]
+};
+function renderFloors(){
+  document.getElementById('floors').innerHTML=[1,2,4].map(function(f){return '<button class="btn '+(floor===f?'btn-primary':'btn-ghost')+'" onclick="switchFloor('+f+')">'+titles[f]+'</button>'}).join('');
+  document.getElementById('floorTitle').innerHTML='<i class="fas fa-building" style="color:#FF4D2D;margin-right:6px"></i>'+titles[floor]+' <span class="muted" style="font-size:12px;font-weight:400">'+stats[floor]+'</span>';
+}
+function switchFloor(n){floor=n;renderFloors();renderMap();}
+function renderMap(){
+  var list=SHOPS[floor]||[];
+  document.getElementById('mapArea').innerHTML='<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">'+list.map(function(s){return '<div style="padding:14px 8px;border:1px solid #E5E7EB;border-radius:8px;text-align:center;background:#FBFAFF"><div style="font-weight:700;font-size:12px">'+s.no+'</div><div class="muted" style="font-size:11px;margin-top:4px">'+s.name+'</div><div class="tag tag-blue" style="margin-top:6px">'+s.cat+'</div></div>'}).join('')+'</div>';
+}
+function renderCats(){
+  document.getElementById('cats').innerHTML=Object.keys(labels).map(function(k,i){return '<button class="btn '+(i===0?'btn-primary':'btn-ghost')+'" onclick="filterCat(\''+k+'\')">'+labels[k]+'</button>'}).join('');
+}
+function filterCat(k){
+  if(k==='all'){document.getElementById('searchResult').innerHTML='';renderMap();return;}
+  var all=[];(SHOPS[1]||[]).concat(SHOPS[2]||[]).forEach(function(s){if(s.cat===labels[k])all.push(s)});
+  document.getElementById('searchResult').innerHTML=all.length?all.map(function(s){return '<div style="padding:8px 0;border-bottom:1px solid #F0EAF9;font-size:13px">'+s.no+' · '+s.name+' · '+s.cat+'</div>'}).join(''):'<div class="muted" style="font-size:12px">暂无匹配商铺</div>';
+}
+function searchShop(v){
+  v=(v||'').trim();var all=[];(SHOPS[1]||[]).concat(SHOPS[2]||[]).forEach(function(s){if(!v||s.name.indexOf(v)>=0||s.no.indexOf(v)>=0||s.cat.indexOf(v)>=0)all.push(s)});
+  document.getElementById('searchResult').innerHTML=v?(all.length?all.map(function(s){return '<div style="padding:8px 0;border-bottom:1px solid #F0EAF9;font-size:13px">'+s.no+' · '+s.name+' · '+s.cat+'</div>'}).join(''):'<div class="muted" style="font-size:12px">未找到匹配商铺</div>'):'';
+}
+document.getElementById('hotShops').innerHTML=[
+  {no:'1F-A08',name:'大唐自有品牌旗舰店',cat:'男袜'},{no:'1F-B12',name:'暖足坊袜业',cat:'女袜'},{no:'2F-A05',name:'浪莎品牌馆',cat:'男袜'}
+].map(function(s){return '<a class="card" style="margin:0;padding:14px" href="shop-detail.html"><div style="font-weight:800">'+s.name+'</div><div class="muted" style="font-size:12px;margin-top:4px">'+s.no+' · '+s.cat+'</div><a class="btn btn-ghost" style="margin-top:8px" href="shop-detail.html">查看商铺</a></a>'}).join('');
+renderFloors();renderCats();renderMap();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

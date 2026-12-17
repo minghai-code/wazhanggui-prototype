@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>收货地址 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="mine.html">我的</a> / 收货地址</div>
+<div class="page-head"><div><h1>收货地址</h1><p>管理收货地址 · 设默认</p></div><button class="btn btn-primary" onclick="openForm()"><i class="fas fa-plus"></i> 新增收货地址</button></div>
+<div class="card"><div id="list"></div></div>
+<div class="card" id="formCard" style="display:none"><div class="card-title"><i class="fas fa-location-dot"></i>新增收货地址</div>
+  <div class="form-row"><label>收货人 <em>*</em></label><input class="input" id="f_name" placeholder="姓名"></div>
+  <div class="form-row"><label>手机号 <em>*</em></label><input class="input" id="f_phone" placeholder="11 位手机号"></div>
+  <div class="form-row"><label>省市区 <em>*</em></label><input class="input" id="f_area" placeholder="如：浙江省 绍兴市 诸暨市"></div>
+  <div class="form-row"><label>详细地址 <em>*</em></label><input class="input" id="f_detail" placeholder="街道、门牌号"></div>
+  <div class="form-row"><label>标签</label><select class="input" id="f_tag"><option>公司</option><option>家</option><option>学校</option><option>其他</option></select></div>
+  <div class="form-row"><label>设为默认</label><input type="checkbox" id="f_default"></div>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn btn-ghost" onclick="closeForm()">取消</button><button class="btn btn-primary" onclick="saveAddress()">保存地址</button></div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var KEY='buyerAddresses';
+function getList(){try{return JSON.parse(localStorage.getItem(KEY)||'null')||[
+  {id:1,name:'李老板',phone:'13800008888',area:'浙江省 绍兴市 诸暨市',detail:'大唐街道袜业路1号',tag:'公司',def:true},
+  {id:2,name:'王小明',phone:'13900009999',area:'浙江省 杭州市 西湖区',detail:'文三路100号',tag:'家',def:false}
+]}catch(e){return []}}
+function setList(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
+function render(){
+  var list=getList();
+  document.getElementById('list').innerHTML=list.length?list.map(function(a){
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #F0EAF9"><div><b>'+a.name+'</b> <span class="muted">'+a.phone+'</span> <span class="tag tag-blue">'+a.tag+'</span>'+(a.def?' <span class="tag tag-red">默认</span>':'')+'<div class="muted" style="font-size:12px;margin-top:4px">'+a.area+' '+a.detail+'</div></div><div><button class="btn btn-ghost" onclick="setDef('+a.id+')">设为默认</button> <button class="btn btn-ghost" onclick="del('+a.id+')">删除</button></div></div>';
+  }).join(''):'<div class="empty">暂无收货地址</div>';
+}
+function openForm(){document.getElementById('formCard').style.display='';}
+function closeForm(){document.getElementById('formCard').style.display='none';}
+function saveAddress(){
+  var name=document.getElementById('f_name').value.trim(),phone=document.getElementById('f_phone').value.trim(),area=document.getElementById('f_area').value.trim(),detail=document.getElementById('f_detail').value.trim(),tag=document.getElementById('f_tag').value,def=document.getElementById('f_default').checked;
+  if(!name||!phone||!area||!detail){alert('请填写完整信息');return;}
+  var list=getList();list.forEach(function(a){if(def)a.def=false});
+  list.push({id:Date.now(),name:name,phone:phone,area:area,detail:detail,tag:tag,def:def});setList(list);render();closeForm();alert('地址已保存');
+}
+function setDef(id){var list=getList();list.forEach(function(a){a.def=a.id===id});setList(list);render();}
+function del(id){var list=getList().filter(function(a){return a.id!==id});setList(list);render();}
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

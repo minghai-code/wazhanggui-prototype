@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>AI穿搭 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="ai.html">AI工具</a> / AI穿搭</div>
+<div class="page-head"><div><h1>AI穿搭</h1><p>智能识搭 · 场景推荐 · 试穿效果</p></div></div>
+<div class="card"><div style="display:flex;gap:8px" id="modeTabs"></div>
+  <div id="modeBox" style="margin-top:16px"></div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var mode='fit';
+function renderTabs(){
+  document.getElementById('modeTabs').innerHTML=[['fit','智能识搭'],['scene','场景推荐']].map(function(t){
+    return '<button class="btn '+(mode===t[0]?'btn-primary':'btn-ghost')+'" onclick="switchMode(\''+t[0]+'\')">'+t[1]+'</button>';
+  }).join('');
+}
+function switchMode(m){mode=m;render();}
+function render(){
+  renderTabs();
+  var box=document.getElementById('modeBox');
+  if(mode==='fit'){
+    box.innerHTML='<div class="grid-2"><div class="card" style="margin:0"><div class="card-title"><i class="fas fa-upload"></i>上传衣物</div><input type="file" id="fitFile" accept="image/*" onchange="uploadFit(this)"><div id="fitFileName" class="muted" style="font-size:11px;margin-top:6px"></div><div style="margin-top:12px"><textarea class="input" id="fitDesc" rows="3" placeholder="描述你的需求，如：商务通勤，配深色西裤"></textarea></div><button class="btn btn-primary" style="margin-top:12px" onclick="analyze()">AI分析</button><div id="fitResult" style="margin-top:14px"></div></div><div class="card" style="margin:0"><div class="card-title"><i class="fas fa-shirt"></i>AI 穿搭方案</div><div id="fitPlan" class="muted" style="font-size:12px;line-height:2">上传衣物并点击 AI分析，生成穿搭方案与推荐袜品。</div></div></div>';
+  }else{
+    box.innerHTML='<div class="card" style="margin:0"><div class="card-title"><i class="fas fa-user"></i>你的画像</div><div class="muted" style="font-size:12px">张 男性 28岁 · 商务通勤 · 简约风 · 偏好棉质</div><div class="card-title" style="margin-top:16px"><i class="fas fa-location-dot"></i>今天要去哪？</div><div style="display:flex;gap:8px;flex-wrap:wrap" id="scenes"></div><div class="card-title" style="margin-top:16px"><i class="fas fa-leaf"></i>当前季节</div><div style="display:flex;gap:8px" id="seasons"></div><button class="btn btn-primary" style="margin-top:16px" onclick="genScene()">AI生成搭配方案</button><div id="sceneResult" style="margin-top:14px"></div></div>';
+    document.getElementById('scenes').innerHTML=['商务通勤','运动健身','休闲日常','约会社交','旅行户外'].map(function(s,i){return '<button class="btn '+(i===0?'btn-primary':'btn-ghost')+'" onclick="pick(this)">'+s+'</button>'}).join('');
+    document.getElementById('seasons').innerHTML=['秋季','冬季','春夏'].map(function(s,i){return '<button class="btn '+(i===0?'btn-primary':'btn-ghost')+'" onclick="pick(this)">'+s+'</button>'}).join('');
+  }
+}
+function pick(el){var p=el.parentNode;p.querySelectorAll('.btn').forEach(function(b){b.className='btn btn-ghost'});el.className='btn btn-primary';}
+function uploadFit(inp){var f=inp.files&&inp.files[0];var el=document.getElementById('fitFileName');if(el)el.textContent=f?'已选择：'+f.name+'（点击 AI分析生成方案）':'';}
+function analyze(){
+  var d=document.getElementById('fitDesc').value||'商务通勤';
+  document.getElementById('fitResult').innerHTML='<div class="muted" style="font-size:12px;line-height:2"><b>AI分析报告</b><br>穿着场景识别：商务会议 / 正式场合<br>色彩搭配分析：深色系西裤+黑色皮鞋，建议深色袜品形成色彩延伸<br>功能需求：中筒防露袜口、透气防臭、无骨缝头舒适<br>季节适配：秋季15-25℃，精梳棉透气材质最优</div>';
+  document.getElementById('fitPlan').innerHTML='<div style="padding:10px 0;border-bottom:1px solid #F0EAF9"><span class="tag tag-green">最佳匹配 96分</span><div style="font-weight:700;margin-top:6px">精梳棉商务中筒袜 · 藏青 · ¥2.9/双</div><div class="muted" style="font-size:11px;margin-top:4px">中筒隐形 · 透气防臭 · 无骨缝头</div><a class="btn btn-primary" style="margin-top:8px" href="order-checkout.html">选这套</a></div><div style="padding:10px 0"><span class="tag tag-blue">备选方案 89分</span><div style="font-weight:700;margin-top:6px">精梳棉商务中筒袜 · 深灰 · ¥3.2/双</div><div class="muted" style="font-size:11px;margin-top:4px">深灰百搭 · 加厚底</div><a class="btn btn-ghost" style="margin-top:8px" href="order-checkout.html">选这套</a></div>';
+}
+function genScene(){
+  document.getElementById('sceneResult').innerHTML='<div class="muted" style="font-size:12px;line-height:2"><b>场景推荐结果</b><br>商务通勤 · 秋季：精梳棉中筒商务袜（藏青/深灰），搭配深色西裤与皮鞋，正式得体。<br><a href="order-checkout.html" class="btn btn-primary" style="margin-top:8px">立即下单</a></div>';
+}
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>批量定制 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / 批量定制</div>
+<div class="page-head"><div><h1>批量定制</h1><p>上传设计稿 · 定制参数 · 数量与交期 · 报价截止 · 企业信息</p></div></div>
+<div class="grid-2">
+  <div class="card"><div class="card-title"><i class="fas fa-upload"></i>上传设计稿</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="card" style="margin:0;padding:16px;text-align:center">正面<br><input type="file" onchange="markFile(this,'正面稿')"></div><div class="card" style="margin:0;padding:16px;text-align:center">侧面<br><input type="file" onchange="markFile(this,'侧面稿')"></div><div class="card" style="margin:0;padding:16px;text-align:center">工艺<br><input type="file" onchange="markFile(this,'工艺稿')"></div></div>
+  </div>
+  <div class="card"><div class="card-title"><i class="fas fa-sliders"></i>定制参数</div>
+    <div class="form-row"><label>需求标题 <em>*</em></label><input class="input" id="demandTitle" placeholder="如：企业年会定制袜 · 竹纤维"></div>
+    <div class="form-row"><label>定制数量</label><input class="input" id="qtyDisplay" type="number" value="1000"></div>
+    <div class="form-row"><label>交期</label><select class="input" id="dayRange"><option>15天</option><option>20天</option><option>30天</option></select></div>
+    <div class="form-row"><label>包装要求</label><select class="input" id="packList"><option>普通袋装</option><option>彩盒装</option><option>礼盒装</option></select></div>
+    <div class="form-row"><label>企业名称</label><input class="input" id="entName" placeholder="企业名称"></div>
+    <div class="form-row"><label>联系人</label><input class="input" id="entContact" placeholder="联系人"></div>
+    <div class="form-row"><label>联系电话</label><input class="input" id="entPhone" placeholder="联系电话"></div>
+    <div class="form-row"><label>备注</label><textarea class="input" id="entNote" rows="2" placeholder="其他要求"></textarea></div>
+    <button class="btn btn-primary" style="width:100%" onclick="submitBulk()">提交批量定制</button>
+  </div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+function markFile(inp,label){
+  var f=inp.files&&inp.files[0],p=inp.parentNode,el=p.querySelector('.file-state');
+  if(!el){el=document.createElement('div');el.className='file-state muted';el.style.cssText='font-size:11px;margin-top:6px;word-break:break-all';p.appendChild(el);}
+  el.textContent=f?label+'：'+f.name:'';
+}
+function submitBulk(){
+  if(!requireLogin('提交批量定制'))return;
+  var t=document.getElementById('demandTitle').value.trim();
+  if(!t){alert('请填写需求标题');return;}
+  var list=JSON.parse(localStorage.getItem('buyerCustoms')||'null')||[
+    {id:'CP20261210001',title:'藏青条纹商务袜',qty:500,status:'待报价',method:'先打样后大货'},
+    {id:'CP20261205002',title:'儿童卡通袜',qty:1000,status:'已成交',method:'直接大货'}
+  ];
+  list.unshift({
+    id:'CP'+Date.now().toString().slice(-9),title:t,qty:Number(document.getElementById('qtyDisplay').value||1000),
+    status:'待报价',method:'批量定制',pack:document.getElementById('packList').value,days:document.getElementById('dayRange').value,
+    entName:document.getElementById('entName').value.trim(),contact:document.getElementById('entContact').value.trim(),
+    phone:document.getElementById('entPhone').value.trim(),note:document.getElementById('entNote').value.trim(),
+    createdAt:new Date().toISOString().slice(0,10)
+  });
+  localStorage.setItem('buyerCustoms',JSON.stringify(list));
+  location.href='custom-demand.html';
+}
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

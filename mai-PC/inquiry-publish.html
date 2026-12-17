@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>发布采购询价 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="inquiry.html">采购询价</a> / 发布采购询价</div>
+<div id="certCard"></div>
+<div class="grid-2">
+  <div class="card"><div class="card-title"><i class="fas fa-pen"></i>发布采购需求</div>
+    <div id="publishBody">
+      <div class="form-row"><label>商品名称 <em>*</em></label><input class="input" id="fName" placeholder="如：精梳棉商务男袜"></div>
+      <div class="form-row"><label>品类</label><select class="input" id="fCat"><option>男袜</option><option>女袜</option><option>童袜</option><option>运动袜</option><option>功能袜</option></select></div>
+      <div class="form-row"><label>采购数量 <em>*</em></label><input class="input" id="fQty" type="number" placeholder="如：1000"></div>
+      <div class="form-row"><label>可接受最高单价 <em>*</em></label><input class="input" id="fPrice" placeholder="如：3.50（最高可接受单价）"></div>
+      <div class="form-row"><label>交期要求</label><select class="input" id="fLead"><option>10天内</option><option>15天内</option><option>30天内</option></select></div>
+      <div class="form-row"><label>需求说明</label><textarea class="input" id="fDesc" rows="3" placeholder="材质、规格、颜色、包装等要求…"></textarea></div>
+      <div class="form-row"><label>是否需定制样品</label><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="needSampleSw" onchange="document.getElementById('needSampleTip').style.display=this.checked?'':'none'"> 需要定制样品</label></div>
+      <div id="needSampleTip" class="muted" style="font-size:11px;margin:-8px 0 12px 132px;display:none">发布后，成交时中选卖家默认寄样。</div>
+      <div class="form-row"><label>发布方式</label><label style="display:flex;gap:14px"><span><input type="radio" name="mode" value="公开" checked> 公开</span><span><input type="radio" name="mode" value="邀请"> 邀请</span></label></div>
+      <div class="form-row"><label>上传图片</label><div><input type="file" accept="image/*" onchange="markImg(this)"><div id="imageName" class="muted" style="font-size:12px;margin-top:4px"></div></div></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end"><a class="btn btn-ghost" href="inquiry.html">取消</a><button class="btn btn-primary" onclick="submitPublish()">发布需求</button></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>发布说明</div><div class="muted" style="font-size:12px;line-height:2">发布采购询价需先完成采购商实名认证。公开需求仅展示需求参数（含最高单价/截止），不暴露报价明细。样品定制需求发布后，成交时中选卖家默认寄样。</div></div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var pickedImg='';
+function markImg(inp){var f=inp.files&&inp.files[0];pickedImg=f?f.name:'';document.getElementById('imageName').textContent=f?'已选择：'+f.name:'';}
+function renderCert(){
+  var ok=isLogged()&&isCertified();
+  document.getElementById('certCard').innerHTML=ok
+    ?'<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px"><span class="tag tag-green">采购商实名已认证</span><span class="muted" style="font-size:12px">可发布需求</span></div>'
+    :'<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px;background:linear-gradient(90deg,#FFF7E6,#FFF0EC)"><span class="tag tag-red">未完成实名认证</span><span class="muted" style="font-size:12px">实名后方可发布需求</span><button class="btn btn-primary" style="margin-left:auto" onclick="location.href=isLogged()?\'buyer-realname.html?from=inquiry\':\'login.html?redirect=inquiry.html\'">去认证</button></div>';
+}
+function submitPublish(){
+  if(!requireReal('inquiry-publish'))return;
+  var name=document.getElementById('fName').value.trim(),qty=document.getElementById('fQty').value.trim(),price=document.getElementById('fPrice').value.trim();
+  if(!name||!qty||!price){alert('请填写商品名称、采购数量和最高单价');return;}
+  var mode=document.querySelector('input[name=mode]:checked').value;
+  var list=JSON.parse(localStorage.getItem('buyerDemands')||'null')||[{"no":"XQ20261210001","name":"精梳棉商务男袜","cat":"男袜","qty":1000,"price":3.5,"lead":"15天","sample":"需定制样品","mode":"公开","status":"待报价","createdAt":"2026-12-10"},{"no":"XQ20261208002","name":"竹纤维抗菌男袜","cat":"男袜","qty":500,"price":4.2,"lead":"10天","sample":"不需要","mode":"邀请","status":"待报价","createdAt":"2026-12-08"},{"no":"XQ20261201003","name":"运动压缩跑步袜","cat":"运动袜","qty":300,"price":5.8,"lead":"12天","sample":"需定制样品","mode":"公开","status":"已成交","createdAt":"2026-12-01"}];
+  list.unshift({no:'XQ'+Date.now().toString().slice(-9),name:name,cat:document.getElementById('fCat').value,qty:Number(qty),price:Number(price),lead:document.getElementById('fLead').value,sample:document.getElementById('needSampleSw').checked?'需定制样品':'不需要',mode:mode,desc:document.getElementById('fDesc').value.trim(),image:pickedImg,status:'待报价',createdAt:new Date().toISOString().slice(0,10)});
+  localStorage.setItem('buyerDemands',JSON.stringify(list));
+  alert('需求已发布');location.href='inquiry.html';
+}
+renderCert();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

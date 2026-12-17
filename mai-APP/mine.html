@@ -57,7 +57,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
     <div class="flex-1">
       <div class="flex items-center gap-2">
         <span class="text-white font-extrabold text-[20px]" style="text-shadow:0 2px 10px rgba(0,0,0,.18)">李老板</span>
-        <span class="bg-white/20 backdrop-blur text-white text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1"><i class="fas fa-circle-check text-[8px]"></i>已认证</span>
+        <span id="authBadge" class="bg-white/20 backdrop-blur text-white text-[9px] px-1.5 py-0.5 rounded-full flex items-center gap-1"><i class="fas fa-circle-check text-[8px]"></i>已认证</span>
       </div>
       <p class="text-white/75 text-[12px] mt-0.5">138****8888</p>
       <div class="flex items-center gap-1.5 mt-1">
@@ -78,8 +78,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
   </div>
 </div>
 
-<!-- ===== 我的订单（订单生命周期） ===== -->
+<!-- ===== 实名认证信息（只读） ===== -->
 <div class="px-3 -mt-3 relative z-10">
+  <div id="realnameCard" class="bg-white/80 backdrop-blur-xl rounded-2xl shadow-soft border border-white px-3.5 py-3 fade-up"></div>
+</div>
+
+<!-- ===== 我的订单（订单生命周期） ===== -->
+<div class="px-3 relative z-10" style="margin-top:10px">
   <div class="bg-white/75 backdrop-blur-xl rounded-3xl shadow-soft p-3.5 border border-white fade-up">
     <div class="flex justify-between items-center mb-3.5">
       <div class="flex items-center gap-1.5"><i class="fas fa-receipt text-primary text-sm"></i><span class="sec-title">我的订单</span></div>
@@ -212,5 +217,33 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans G
 <div class="fixed bottom-0 left-0 right-0 flex justify-center" style="z-index:101;width:393px;pointer-events:none"><div style="width:134px;height:5px;background:#1A1A2E;border-radius:3px;margin-bottom:3px"></div></div>
 
 <script src="../shared/ai-fab.js"></script>
+<script>
+(function(){
+  var KEY='buyerRealNameAuth';
+  function getAuth(){try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){return null}}
+  function maskId(v){v=String(v||'');return v.length>=8?v.slice(0,4)+'**********'+v.slice(-4):v}
+  function maskPhone(v){v=String(v||'');return v.length===11?v.slice(0,3)+'****'+v.slice(7):v}
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  var a=getAuth(),c=document.getElementById('realnameCard'),badge=document.getElementById('authBadge');
+  if(a&&a.status==='已认证'){
+    badge.innerHTML='<i class="fas fa-circle-check text-[8px]"></i>已实名';
+    c.innerHTML='<div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,#34D399,#10B981)"><i class="fas fa-id-card text-sm"></i></div>'
+      +'<div class="flex-1"><p class="text-[12px] font-bold text-gray-800">实名认证信息</p><p class="text-[9px] text-gray-400 mt-0.5">实名信息由认证记录同步，端上只读不可编辑</p></div>'
+      +'<span class="text-[9px] text-green-600 font-bold flex items-center gap-1"><i class="fas fa-lock text-[8px]"></i>已认证</span></div>'
+      +'<div class="grid grid-cols-2 gap-x-3 gap-y-2 mt-2.5">'
+      +'<div><p class="text-[8px] text-gray-400">真实姓名</p><p class="text-[10px] text-gray-800 font-semibold">'+esc(a.name)+'</p></div>'
+      +'<div><p class="text-[8px] text-gray-400">手机号</p><p class="text-[10px] text-gray-800 font-semibold">'+esc(maskPhone(a.phone))+'</p></div>'
+      +'<div class="col-span-2"><p class="text-[8px] text-gray-400">身份证号（脱敏）</p><p class="text-[10px] text-gray-800 font-semibold tracking-wide">'+esc(maskId(a.idNo))+'</p></div>'
+      +'<div><p class="text-[8px] text-gray-400">认证编号</p><p class="text-[10px] text-gray-800 font-semibold">'+esc(a.certNo)+'</p></div>'
+      +'<div><p class="text-[8px] text-gray-400">认证时间</p><p class="text-[10px] text-gray-800 font-semibold">'+esc(a.certifiedAt)+'</p></div></div>'
+      +'<a href="buyer-realname.html?mode=view" class="flex items-center justify-center gap-1 text-[9px] text-gray-400 mt-2.5 pt-2 border-t border-gray-50">查看实名认证详情 <i class="fas fa-chevron-right text-[8px]"></i></a>';
+  }else{
+    badge.innerHTML='<i class="fas fa-circle-info text-[8px]"></i>未实名';
+    c.innerHTML='<div class="flex items-center gap-2.5"><div class="w-8 h-8 rounded-xl flex items-center justify-center text-white flex-shrink-0" style="background:linear-gradient(135deg,#FBBF24,#F59E0B)"><i class="fas fa-id-card text-sm"></i></div>'
+      +'<div class="flex-1"><p class="text-[12px] font-bold text-gray-800">实名认证信息</p><p class="text-[9px] text-gray-400 mt-0.5">完成实名后可发布采购需求、查看报价</p></div>'
+      +'<a href="buyer-realname.html?from=mine" class="text-[10px] font-bold text-white px-2.5 py-1.5 rounded-lg" style="background:linear-gradient(135deg,#F59E0B,#D97706)">去认证</a></div>';
+  }
+})();
+</script>
 </body>
 </html>

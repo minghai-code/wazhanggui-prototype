@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>确认订单 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="purchase-order.html">进货单</a> / 确认订单</div>
+<div class="page-head"><div><h1>确认订单</h1><p>收货地址 · 商品清单 · 物流方式 · 优惠券与积分 · 价格汇总</p></div></div>
+<div class="grid-2">
+  <div>
+    <div class="card"><div class="card-title"><i class="fas fa-location-dot"></i>收货地址</div><div id="addr"></div><a class="btn btn-ghost" href="address.html">管理地址</a></div>
+    <div class="card"><div class="card-title"><i class="fas fa-box"></i>商品清单</div><div id="items"></div></div>
+    <div class="card"><div class="card-title"><i class="fas fa-truck"></i>物流方式</div><div id="logi"></div></div>
+    <div class="card"><div class="card-title"><i class="fas fa-ticket"></i>优惠券 &amp; 积分</div><div style="display:flex;gap:10px"><select class="input" id="coupon" style="width:220px" onchange="recalc()"><option value="0">不使用优惠券</option><option value="20">满500减20</option><option value="50">满1000减50</option></select><label style="display:flex;align-items:center;gap:6px;font-size:13px"><input type="checkbox" id="usePoint" onchange="recalc()"> 使用 100 积分抵 ¥10</label></div></div>
+    <div class="card"><div class="card-title"><i class="fas fa-pen"></i>买家留言</div><textarea class="input" id="remark" rows="2" placeholder="选填：如发货时间、包装要求"></textarea></div>
+  </div>
+  <div>
+    <div class="card"><div class="card-title"><i class="fas fa-receipt"></i>价格汇总</div><div class="summary" id="sum"></div></div>
+    <button class="btn btn-primary" style="width:100%" onclick="submitOrder()">提交订单</button>
+  </div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+function getItems(){
+  var c=getCart();
+  if(c.length)return c.map(function(x){return Object.assign({img:'../mai-APP/images/sock_03.jpg'},x)});
+  return [{id:'P001',name:'精梳棉商务男袜 透气防臭 10双装',shop:'大唐袜业旗舰',price:3.5,qty:200,img:'../mai-APP/images/sock_03.jpg'}];
+}
+var items=getItems();
+document.getElementById('addr').innerHTML='<div style="padding:12px;border:1px solid #F0EAF9;border-radius:8px"><b>李老板</b> <span class="muted">138****8888</span> <span class="tag tag-red">默认</span><div class="muted" style="font-size:12px;margin-top:4px">浙江省 绍兴市 诸暨市 大唐街道袜业路1号</div></div>';
+document.getElementById('items').innerHTML=items.map(function(x){return '<div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid #F0EAF9"><img src="'+x.img+'" style="width:64px;height:48px;object-fit:cover;border-radius:6px"><div style="flex:1"><div style="font-size:13px;font-weight:700">'+x.name+'</div><div class="muted" style="font-size:11px;margin-top:4px">'+x.shop+' · '+money(x.price)+' × '+x.qty+'</div></div><div class="price">'+money(x.price*x.qty)+'</div></div>'}).join('');
+document.getElementById('logi').innerHTML='<label style="display:block;padding:8px 0;font-size:13px"><input type="radio" name="logi" value="快递" checked onchange="recalc()"> 快递配送（满 2000 包邮）</label><label style="display:block;padding:8px 0;font-size:13px"><input type="radio" name="logi" value="自提" onchange="recalc()"> 大唐袜业城自提（免运费）</label>';
+function total(){return items.reduce(function(s,x){return s+x.price*x.qty},0)}
+function recalc(){
+  var sub=total(),logi=document.querySelector('input[name=logi]:checked').value==='自提'?0:12;
+  var coupon=Number(document.getElementById('coupon').value||0);
+  var point=document.getElementById('usePoint').checked?10:0;
+  var pay=Math.max(0,sub+logi-coupon-point);
+  document.getElementById('sum').innerHTML='<div><span>商品小计</span><b>'+money(sub)+'</b></div><div><span>运费</span><b>'+money(logi)+'</b></div><div><span>优惠券</span><b>-'+money(coupon)+'</b></div><div><span>积分抵扣</span><b>-'+money(point)+'</b></div><div style="border-top:1px solid #F0EAF9;padding-top:8px;margin-top:8px"><span>应付总额</span><b class="price" style="font-size:20px">'+money(pay)+'</b></div>';
+}
+function submitOrder(){
+  if(!requireLogin('提交订单'))return;
+  var sub=total(),logi=document.querySelector('input[name=logi]:checked').value==='自提'?0:12,coupon=Number(document.getElementById('coupon').value||0),point=document.getElementById('usePoint').checked?10:0;
+  var pay=Math.max(0,sub+logi-coupon-point);
+  var orders=getOrders();
+  orders.unshift({id:'DD'+Date.now().toString().slice(-10),type:'normal',status:'待付款',amount:pay.toFixed(2),createdAt:new Date().toISOString().slice(0,16).replace('T',' '),items:items.length});
+  setOrders(orders);setCart([]);
+  alert('订单已提交，待付款');
+  location.href='orders.html?status=unpaid';
+}
+recalc();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

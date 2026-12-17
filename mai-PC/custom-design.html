@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>个性定制 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / 个性定制</div>
+<div class="page-head"><div><h1>个性定制</h1><p>实时预览 · AI 生成 · 参数配置 · 需求信息 · 服务流程</p></div><a class="btn btn-ghost" href="custom-demand.html">我的定制需求</a></div>
+<div class="grid-2">
+  <div><div class="card"><div class="card-title"><i class="fas fa-eye"></i>实时预览</div><div id="preview" style="height:240px;background:#F5F6FA;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#8B8A9B">参数配置后显示预览</div><div id="planSummary" class="muted" style="font-size:12px;margin-top:10px">当前方案摘要：与下方参数一一对应</div></div>
+  <div class="card"><div class="card-title"><i class="fas fa-sliders"></i>参数配置</div>
+    <div style="display:flex;gap:8px;margin-bottom:12px" id="tabs"></div><div id="paramBox"></div>
+  </div></div>
+  <div><div class="card"><div class="card-title"><i class="fas fa-pen"></i>需求信息</div>
+    <div class="form-row"><label>需求标题 <em>*</em></label><input class="input" id="demandTitle" placeholder="如：企业年会定制袜"></div>
+    <div class="form-row"><label>采购数量 <em>*</em></label><input class="input" id="demandQty" type="number" placeholder="如：500"></div>
+    <div class="form-row"><label>定制方式</label><select class="input" id="methodList"><option>直接大货</option><option>先打样后大货</option></select></div>
+    <div class="form-row"><label>报价截止</label><select class="input" id="deadlineList"><option>7天内</option><option>15天内</option></select></div>
+    <div class="form-row"><label>收货地址</label><select class="input" id="addrBlock"><option>浙江省 绍兴市 诸暨市 大唐街道袜业路1号</option></select></div>
+    <button class="btn btn-primary" style="width:100%" onclick="submitCustom()">提交定制需求</button>
+  </div>
+  <div class="card"><div class="card-title"><i class="fas fa-route"></i>服务流程</div><div class="muted" style="font-size:12px;line-height:2">提交需求 → 商家报价 → 选标成交 → 打样/生产 → 收货评价</div></div></div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var params={color:'藏青',mat:'精梳棉',pattern:'纯色',spec:'中筒'};
+var TABS=[['color','颜色款式'],['mat','材质'],['pattern','图案'],['spec','规格']];
+var OPTS={color:['藏青','黑色','深灰','白色'],mat:['精梳棉','纯棉','竹纤维','羊毛'],pattern:['纯色','条纹','提花','卡通'],spec:['中筒','短筒','船袜']};
+var curTab='color';
+function renderTabs(){document.getElementById('tabs').innerHTML=TABS.map(function(t){return '<button class="btn '+(curTab===t[0]?'btn-primary':'btn-ghost')+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+'</button>'}).join('');}
+function setTab(t){curTab=t;render();}
+function render(){
+  renderTabs();
+  document.getElementById('paramBox').innerHTML=OPTS[curTab].map(function(o){return '<button class="btn '+(params[curTab]===o?'btn-primary':'btn-ghost')+'" style="margin:0 8px 8px 0" onclick="pick(\''+curTab+'\',\''+o+'\')">'+o+'</button>'}).join('');
+  document.getElementById('preview').innerHTML='<div style="text-align:center"><div style="font-size:18px;font-weight:800">'+params.color+' · '+params.mat+' · '+params.pattern+' · '+params.spec+'</div><div class="muted" style="font-size:12px;margin-top:8px">实时预览（演示）</div></div>';
+  document.getElementById('planSummary').textContent='当前方案：'+params.color+' / '+params.mat+' / '+params.pattern+' / '+params.spec;
+}
+function pick(k,v){params[k]=v;render();}
+function submitCustom(){
+  if(!requireLogin('提交定制需求'))return;
+  var t=document.getElementById('demandTitle').value.trim(),q=document.getElementById('demandQty').value.trim();
+  if(!t||!q){alert('请填写需求标题和采购数量');return;}
+  var list=JSON.parse(localStorage.getItem('buyerCustoms')||'null')||[
+    {id:'CP20261210001',title:'藏青条纹商务袜',qty:500,status:'待报价',method:'先打样后大货'},
+    {id:'CP20261205002',title:'儿童卡通袜',qty:1000,status:'已成交',method:'直接大货'}
+  ];
+  list.unshift({id:'CP'+Date.now().toString().slice(-9),title:t,qty:Number(q),status:'待报价',method:document.getElementById('methodList').value});
+  localStorage.setItem('buyerCustoms',JSON.stringify(list));
+  alert('定制需求已提交');location.href='custom-demand.html';
+}
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

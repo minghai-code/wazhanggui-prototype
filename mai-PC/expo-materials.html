@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>资料下载 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / <a href="expo.html">袜博会</a> / 资料下载</div>
+<div class="page-head"><div><h1>资料下载</h1><p>公开 / 登记后解锁 / 核销后解锁 三种策略</p></div><a class="btn btn-ghost" href="expo-visitor-apply.html">参观登记</a></div>
+<div class="card" id="banner"></div>
+<div class="card"><table class="table"><thead><tr><th>资料名称</th><th>格式</th><th>大小</th><th>策略</th><th>状态</th><th>下载次数</th><th>操作</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-expo.js"></script>
+<script>
+
+function doDownload(name){downloadExpoMaterial(name);render()}
+function render(){
+  var r=getExpoVisitorReg();
+  document.getElementById('banner').innerHTML='<div class="card-title"><i class="fas fa-lock"></i>当前权限</div><div style="font-size:13px">'+(r?('登记状态：'+expoVisitorStatusTag(r.status)+'　现场核销：'+(isExpoCheckedIn()||r.status==='checkedin'?'已核销':'未核销')):'尚未参观登记，仅公开资料可下载。')+'</div>';
+  document.getElementById('rows').innerHTML=EXPO_MATERIALS.map(function(m){
+    var why=expoMaterialLockReason(m),policy=m.policy==='public'?'公开':m.policy==='registered'?'登记后解锁':'核销后解锁';
+    var btn=why?'<button class="btn btn-ghost" onclick="expoToast(\''+why+'\')">查看条件</button>':'<button class="btn btn-primary" onclick="doDownload(\''+m.name+'\')">下载</button>';
+    return '<tr><td><b>'+m.name+'</b><div class="muted" style="font-size:11px;margin-top:4px">'+m.desc+'</div></td><td>'+m.type+'</td><td>'+m.size+'</td><td><span class="tag tag-purple">'+policy+'</span></td><td>'+(why?'<span class="tag tag-red">锁定</span>':'<span class="tag tag-green">可下载</span>')+'<div class="muted" style="font-size:11px;margin-top:4px">'+(why||'已解锁')+'</div></td><td>'+expoDownloadCount(m.name)+'</td><td>'+btn+'</td></tr>'
+  }).join('');
+}
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc3"></script>
+</body></html>

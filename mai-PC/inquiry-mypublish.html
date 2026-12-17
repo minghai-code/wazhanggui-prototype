@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>我的发布详情 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="inquiry.html">采购询价</a> / 我的发布详情</div><div class="grid-2"><div id="main"></div><div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>需求状态</div><div id="sideSummary"></div></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var DEMANDS=[
+  {no:'XQ20261210001',name:'精梳棉商务男袜',cat:'男袜',qty:1000,price:3.5,lead:'15天',sample:'需定制样品',mode:'公开',status:'待报价',createdAt:'2026-12-10'},
+  {no:'XQ20261208002',name:'竹纤维抗菌男袜',cat:'男袜',qty:500,price:4.2,lead:'10天',sample:'不需要',mode:'邀请',status:'待报价',createdAt:'2026-12-08'},
+  {no:'XQ20261201003',name:'运动压缩跑步袜',cat:'运动袜',qty:300,price:5.8,lead:'12天',sample:'需定制样品',mode:'公开',status:'已成交',quoteId:'Q1',orderNo:'QJ20261201003',createdAt:'2026-12-01'}
+];
+var QUOTES=[
+  {id:'Q1',shop:'大唐袜业旗舰店',rating:4.9,unitPrice:3.4,qty:1000,lead:'15天',freight:'含运费',sample:'免费寄样',note:'可提供检测报告'},
+  {id:'Q2',shop:'丰棉织造',rating:4.7,unitPrice:3.1,qty:1000,lead:'12天',freight:'不含运费',sample:'收费寄样',note:'老客户可议价'},
+  {id:'Q3',shop:'恒源棉纱直营',rating:4.6,unitPrice:3.55,qty:800,lead:'18天',freight:'含运费',sample:'免费寄样',note:'现货充足'}
+];
+var LIST=null;try{LIST=JSON.parse(localStorage.getItem('buyerDemands')||'null')}catch(e){}
+if(!LIST||!LIST.length)LIST=DEMANDS;
+var no=getParam('no'),d=LIST.filter(function(x){return x.no===no})[0]||LIST[0];
+var qs=QUOTES;
+function saveDemands(){try{localStorage.setItem('buyerDemands',JSON.stringify(LIST))}catch(e){}}
+function render(){
+  var done=d.status==='已成交';
+  if(done){if(!d.quoteId)d.quoteId=qs[0].id;if(!d.orderNo)d.orderNo='QJ'+String(d.no).replace(/^XQ/,'');saveDemands();}
+  var rows=qs.map(function(q){
+    var op=done
+      ?(d.quoteId===q.id?'<a class="btn btn-ghost" href="order-detail-inquiry.html?id='+encodeURIComponent(d.orderNo)+'">查看订单</a>':'<span class="muted">未中选</span>')
+      :'<button class="btn btn-primary" onclick="selectQuote(\''+q.id+'\')">选标签约</button>';
+    return '<tr><td><a href="javascript:;" onclick="showShop(\''+q.id+'\')" style="color:#2563EB;font-weight:700">'+q.shop+'</a><br><span class="muted">★ '+q.rating+'</span></td><td class="price">¥'+q.unitPrice.toFixed(2)+'</td><td class="muted">1000双 ¥'+q.unitPrice.toFixed(2)+'</td><td>'+q.qty+'</td><td>'+q.lead+'</td><td>'+q.freight+'</td><td>'+q.sample+'</td><td>'+op+'</td></tr>';
+  }).join('');
+  document.getElementById('main').innerHTML='<div class="card"><div class="page-head" style="margin-bottom:0"><div><h1 style="font-size:20px">'+d.name+'</h1><p>'+d.no+' · 发布时间 '+d.createdAt+'</p></div><span class="tag '+(done?'tag-green':'tag-blue')+'">'+d.status+'</span></div><div class="summary" style="margin-top:14px"><div><span>品类</span><b>'+d.cat+'</b></div><div><span>采购数量</span><b>'+d.qty+'</b></div><div><span>最高单价</span><b class="price">¥'+d.price.toFixed(2)+'</b></div><div><span>交期</span><b>'+d.lead+'</b></div><div><span>样品需求</span><b>'+d.sample+'</b></div><div><span>发布方式</span><b>'+d.mode+'</b></div></div>'+(d.desc?'<div class="muted" style="font-size:12px;line-height:2;margin-top:10px">需求说明：'+d.desc+'</div>':'')+'</div>'+
+  '<div class="card"><div class="card-title"><i class="fas fa-list"></i>商家报价（'+qs.length+'）</div><table class="table"><thead><tr><th>商家</th><th>单价</th><th>阶梯价</th><th>可供</th><th>交期</th><th>运费</th><th>样品</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  document.getElementById('sideSummary').innerHTML='<div class="summary"><div><span>需求号</span><b>'+d.no+'</b></div><div><span>当前状态</span><b>'+d.status+'</b></div><div><span>报价数</span><b>'+qs.length+'</b></div>'+(done?'<div><span>询价订单</span><b>'+d.orderNo+'</b></div>':'')+'</div><div class="muted" style="font-size:11px;margin-top:10px">只有实名采购商可查看报价明细并选择商家。</div>'+(done?'<a class="btn btn-primary" style="display:block;margin-top:12px;text-align:center" href="order-detail-inquiry.html?id='+encodeURIComponent(d.orderNo)+'">查看询价订单</a>':'')+'<a class="btn btn-ghost" style="display:block;margin-top:12px;text-align:center" href="inquiry.html">返回询价列表</a>';
+}
+function showShop(id){
+  var q=qs.filter(function(x){return x.id===id})[0];if(!q)return;
+  closeShop();
+  var m=document.createElement('div');m.id='shopMask';
+  m.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(15,18,26,.45);display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML='<div style="width:460px;max-width:100%;background:#fff;border-radius:14px;padding:20px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:16px">'+q.shop+'</b><button class="btn btn-ghost" style="padding:4px 10px" onclick="closeShop()">关闭</button></div><div class="summary" style="margin-top:12px"><div><span>店铺评分</span><b>★ '+q.rating+'</b></div><div><span>报价单价</span><b class="price">¥'+q.unitPrice.toFixed(2)+'/双</b></div><div><span>可供数量</span><b>'+q.qty+' 双</b></div><div><span>交期</span><b>'+q.lead+'</b></div><div><span>运费</span><b>'+q.freight+'</b></div><div><span>样品支持</span><b>'+q.sample+'</b></div></div><div class="muted" style="font-size:12px;line-height:2;margin-top:10px">报价说明：'+q.note+'</div><div class="muted" style="font-size:11px;margin-top:8px">商家档案与买家评价在卖家端可读，本页只读展示报价摘要。</div></div>';
+  document.body.appendChild(m);
+}
+function closeShop(){var m=document.getElementById('shopMask');if(m)m.remove();}
+function selectQuote(id){
+  if(!requireReal('inquiry-mypublish'))return;
+  if(d.status==='已成交')return;
+  var q=qs.filter(function(x){return x.id===id})[0];if(!q)return;
+  if(!confirm('确认选择「'+q.shop+'」签约？'))return;
+  d.status='已成交';d.quoteId=q.id;d.orderNo='QJ'+Date.now().toString().slice(-9);
+  saveDemands();
+  var orders=[];try{orders=JSON.parse(localStorage.getItem('buyerOrders')||'[]')||[]}catch(e){orders=[]}
+  orders.unshift({id:d.orderNo,type:'inquiry',status:'待付款',amount:(q.qty*q.unitPrice).toFixed(2),createdAt:new Date().toISOString().slice(0,16).replace('T',' '),items:1,shop:q.shop,name:d.name,spec:'询价成交 · '+(d.sample==='需定制样品'?'成交默认寄样':'无需寄样')});
+  try{localStorage.setItem('buyerOrders',JSON.stringify(orders))}catch(e){}
+  render();
+}
+render();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

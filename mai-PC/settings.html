@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>设置 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container">
+<div class="breadcrumb"><a href="mine.html">我的</a> / 设置</div>
+<div class="grid-2">
+  <div>
+    <div class="card"><div class="card-title"><i class="fas fa-user"></i>账号信息</div>
+      <div class="form-row"><label>头像</label><div><button class="btn btn-ghost" onclick="pickAvatar()">更换头像</button> <span class="muted" id="avatarState" style="font-size:12px"></span></div></div>
+      <div class="form-row"><label>昵称</label><input class="input" value="李老板"></div>
+      <div class="form-row"><label>手机号</label><input class="input" value="138****8888" disabled></div>
+      <div class="form-row"><label>密码</label><div><button class="btn btn-ghost" onclick="openPassword()">修改密码</button> <span class="muted" id="pwdState" style="font-size:12px"></span></div></div>
+    </div>
+    <div class="card"><div class="card-title"><i class="fas fa-bell"></i>通知设置</div><div id="notifies"></div><div class="muted" id="notifyState" style="font-size:11px;margin-top:6px"></div></div>
+    <div class="card"><div class="card-title"><i class="fas fa-shield-halved"></i>隐私安全</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ghost" href="buyer-realname.html">实名认证</a><button class="btn btn-ghost" onclick="openAgreement('privacy')">隐私协议</button><button class="btn btn-ghost" onclick="openAgreement('user')">用户协议</button></div>
+    </div>
+    <div class="card"><div class="card-title"><i class="fas fa-gear"></i>其他</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn btn-ghost" onclick="clearCache()">清除缓存</button><button class="btn btn-ghost" onclick="checkUpdate()">检查更新</button><button class="btn btn-ghost" onclick="openAbout()">关于我们</button><button class="btn btn-primary" onclick="logout()">退出登录</button><span class="muted" id="cacheState" style="font-size:12px"></span><span class="muted" id="verState" style="font-size:12px"></span></div>
+    </div>
+  </div>
+  <div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>说明</div><div class="muted" style="font-size:12px;line-height:2">设置项与移动端一致：账号信息、通知设置、隐私安全、其他。通知开关与账号设置状态保存在本地，退出登录会清除当前登录态。</div></div>
+</div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script>
+<script>
+
+var SET_KEY='buyerSettings';
+var settings={avatar:'',notify:[true,true,true,false],pwdUpdatedAt:'',lastCheckAt:'',cacheClearedAt:''};
+try{var saved=JSON.parse(localStorage.getItem(SET_KEY)||'null');if(saved){Object.keys(saved).forEach(function(k){settings[k]=saved[k]})}}catch(e){}
+var NOTIFY=['订单通知','询价通知','物流通知','活动通知'];
+function saveSettings(){try{localStorage.setItem(SET_KEY,JSON.stringify(settings))}catch(e){}}
+function renderNotifies(){
+  document.getElementById('notifies').innerHTML=NOTIFY.map(function(n,i){
+    return '<label style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #F0EAF9;font-size:13px;cursor:pointer"><span>'+n+'</span><input type="checkbox" '+(settings.notify[i]?'checked':'')+' onchange="saveNotify('+i+',this.checked)"></label>';
+  }).join('');
+}
+function saveNotify(i,checked){
+  settings.notify[i]=!!checked;saveSettings();
+  document.getElementById('notifyState').textContent='通知设置已保存 · '+new Date().toLocaleTimeString();
+}
+function renderState(){
+  document.getElementById('avatarState').textContent=settings.avatar?'当前头像：'+settings.avatar:'默认头像';
+  document.getElementById('pwdState').textContent=settings.pwdUpdatedAt?'最近修改：'+settings.pwdUpdatedAt:'';
+  document.getElementById('cacheState').textContent=settings.cacheClearedAt?'已清理 '+settings.cacheClearedAt:'';
+  document.getElementById('verState').textContent=settings.lastCheckAt?'v1.0.0 · 已是最新版本（'+settings.lastCheckAt+'）':'';
+}
+function pickAvatar(){
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=function(){
+    if(!inp.files||!inp.files[0])return;
+    settings.avatar=inp.files[0].name;saveSettings();renderState();
+  };
+  inp.click();
+}
+function closeSheet(){var m=document.getElementById('setMask');if(m)m.remove();}
+function showSheet(title,bodyHtml){
+  closeSheet();
+  var m=document.createElement('div');m.id='setMask';
+  m.style.cssText='position:fixed;inset:0;z-index:2000;background:rgba(15,18,26,.45);display:flex;align-items:center;justify-content:center;padding:20px';
+  m.innerHTML='<div style="width:500px;max-width:100%;background:#fff;border-radius:14px;padding:22px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:16px">'+title+'</b><button class="btn btn-ghost" style="padding:4px 10px" onclick="closeSheet()">关闭</button></div>'+bodyHtml+'</div>';
+  document.body.appendChild(m);
+}
+function openPassword(){
+  showSheet('修改密码','<div class="form-row"><label>新密码</label><input class="input" id="pwd1" type="password" placeholder="至少 6 位"></div><div class="form-row"><label>确认密码</label><input class="input" id="pwd2" type="password" placeholder="再次输入新密码"></div><div class="muted" style="font-size:12px;margin-bottom:12px">验证码将发送至绑定手机 138****8888（演示环境已自动通过）</div><button class="btn btn-primary" onclick="submitPassword()">确认修改</button>');
+}
+function submitPassword(){
+  var a=document.getElementById('pwd1').value,b=document.getElementById('pwd2').value;
+  if(!a||a.length<6){document.getElementById('pwd1').focus();return;}
+  if(a!==b){document.getElementById('pwd2').value='';document.getElementById('pwd2').focus();return;}
+  settings.pwdUpdatedAt=new Date().toLocaleString();saveSettings();closeSheet();renderState();
+}
+function openAgreement(kind){
+  var title=kind==='privacy'?'隐私协议':'用户协议';
+  var body=kind==='privacy'
+    ?'平台仅在提供交易、询价、售后及账号服务所必需的范围内收集与使用信息，不向无关第三方提供；您可随时在设置中管理账号与通知偏好。'
+    :'欢迎使用袜掌柜买家版。浏览内容免费；发布需求、查看报价、选标成交及账号相关操作需登录并按规则完成实名认证；交易请遵守平台规则与相关法律法规。';
+  showSheet(title,'<div class="muted" style="font-size:13px;line-height:2;white-space:pre-wrap">'+body+'</div>');
+}
+function clearCache(){
+  var removed=0;
+  try{
+    Object.keys(localStorage).forEach(function(k){
+      if(k.indexOf('buyerPcCache')===0||k.indexOf('buyerTemp')===0){localStorage.removeItem(k);removed++;}
+    });
+  }catch(e){}
+  settings.cacheClearedAt=new Date().toLocaleTimeString();saveSettings();renderState();
+  document.getElementById('cacheState').textContent='缓存已清理（'+removed+' 项）';
+}
+function checkUpdate(){
+  settings.lastCheckAt=new Date().toLocaleTimeString();saveSettings();renderState();
+}
+function openAbout(){showSheet('关于我们','<div class="muted" style="font-size:13px;line-height:2">袜掌柜买家版 v1.0.0<br>诸暨·大唐袜业产业互联网平台<br>买家端 PC 原型 · 提供视频看货、AI 工具、进货单、询价拼单与产业链服务。</div>');}
+function logout(){try{localStorage.removeItem('buyerAuth')}catch(e){};location.href='index-PC-mai.html';}
+renderNotifies();renderState();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc4"></script>
+</body></html>

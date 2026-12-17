@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8"><title>展位申请 - 袜掌柜买家版</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<body>
+<div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
+<nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
+<div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / <a href="expo.html">袜博会</a> / 展位申请</div>
+<div class="page-head"><div><h1>展位申请</h1><p>自选展位 · 统一社会信用代码 18 位 · 审核通过即锁位</p></div><a class="btn btn-ghost" href="expo.html">返回展会首页</a></div>
+<div class="grid-2"><div><div class="card"><div class="card-title"><i class="fas fa-map"></i>展位选择（可多选）</div><div id="booths"></div></div></div>
+<div><div class="card"><div class="card-title"><i class="fas fa-file-signature"></i>申请信息</div>
+<div class="form-row"><label>企业名称 <em>*</em></label><input class="input" id="f_company" placeholder="请输入企业名称"></div>
+<div class="form-row"><label>信用代码 <em>*</em></label><input class="input" id="f_credit" maxlength="18" placeholder="18 位统一社会信用代码"></div>
+<div class="form-row"><label>联系人 <em>*</em></label><input class="input" id="f_contact2" placeholder="请输入联系人"></div>
+<div class="form-row"><label>手机号 <em>*</em></label><input class="input" id="f_phone2" placeholder="11 位手机号"></div>
+<div style="text-align:right;margin-top:14px"><button class="btn btn-primary" onclick="doBoothSubmit()">提交申请</button></div></div>
+<div class="card" id="result"></div></div></div></div>
+<div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
+<script src="pc-common.js"></script><script src="pc-expo.js"></script>
+<script>
+
+function doBoothSubmit(){var a=submitExpoBooth();if(a)renderResult()}
+function doBoothAction(a){if(a==='approve')updateExpoBoothStatus('approved');else if(a==='reject')updateExpoBoothStatus('rejected');else if(a==='paid')markExpoBoothPaid();renderResult()}
+function renderBooths(){
+  var groups={};EXPO_BOOTHS.forEach(function(b){var k=b.zone+' · '+b.floor;(groups[k]=groups[k]||[]).push(b)});
+  document.getElementById('booths').innerHTML=Object.keys(groups).map(function(k){return '<div style="margin-bottom:14px"><div style="font-weight:800;font-size:13px;margin-bottom:8px">'+k+'</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'+groups[k].map(function(b){var on=b.status==='可选';return '<label style="padding:10px;border:1px solid '+(on?'#E5E7EB':'#F3F4F6')+';border-radius:8px;font-size:12px;background:'+(on?'#fff':'#F9FAFB')+'"><input type="checkbox" class="booth-check" value="'+b.no+'" '+(on?'':'disabled')+'> '+b.no+'<div class="muted" style="font-size:11px;margin-top:4px">'+b.type+' · ¥'+b.price+' · '+b.status+'</div></label>'}).join('')+'</div></div>'}).join('');
+}
+function renderResult(){
+  var a=getExpoBoothApply(),box=document.getElementById('result');
+  if(!a){box.innerHTML='<div class="card-title"><i class="fas fa-clipboard-list"></i>申请结果</div><div class="empty">尚未提交展位申请</div>';return}
+  var acts=a.status==='pending'?'<button class="btn btn-primary" onclick="doBoothAction(\'approve\')">模拟审核通过</button> <button class="btn btn-ghost" onclick="doBoothAction(\'reject\')">模拟驳回</button>':(a.status==='approved'?'<button class="btn btn-ghost" onclick="doBoothAction(\'paid\')">登记已到账</button>':'<span class="muted">当前状态只读</span>');
+  box.innerHTML='<div class="card-title"><i class="fas fa-clipboard-check"></i>申请结果</div><table class="table"><tbody><tr><th style="width:100px">编号</th><td>'+a.id+'</td></tr><tr><th>企业</th><td>'+a.company+'</td></tr><tr><th>展位号</th><td>'+a.boothNo+'</td></tr><tr><th>状态</th><td>'+expoBoothStatusTag(a.status)+'</td></tr><tr><th>缴费</th><td>'+a.payment+'</td></tr></tbody></table><div style="margin-top:12px">'+acts+'</div>';
+}
+renderBooths();renderResult();
+
+</script>
+<script src="../shared/page-prd.js?v=20261216pc3"></script>
+</body></html>
