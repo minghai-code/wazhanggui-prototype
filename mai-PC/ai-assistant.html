@@ -1,42 +1,183 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="UTF-8"><title>AI 服务助手 - 袜掌柜买家版</title>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css"></head>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><link rel="stylesheet" href="pc-common.css">
+<style>
+/* 助手会话区（对齐移动端气泡/入口卡/知识卡/选项样式） */
+.asst-wrap{background:#fff;border:1px solid var(--pc-border);border-radius:12px;padding:18px}
+#chat{height:460px;overflow:auto;padding:14px;background:#f6f7fa;border-radius:10px}
+#chat .m{display:flex;gap:8px;margin-bottom:14px}
+#chat .m.user{justify-content:flex-end}
+#chat .bot-ava{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:linear-gradient(135deg,#FF6B35,#FF2D78);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px}
+#chat .bub{max-width:78%;padding:9px 12px;border-radius:14px;font-size:12.5px;line-height:1.7}
+#chat .m.bot .bub{background:#fff;color:#1F2430;border-top-left-radius:4px;box-shadow:0 2px 10px rgba(20,20,40,.05)}
+#chat .m.user .bub{background:var(--red);color:#fff;border-top-right-radius:4px}
+#chat .bub b{color:var(--red)}
+/* 入口卡 */
+#chat .ecard{display:flex;align-items:center;gap:9px;max-width:420px;background:#fff;border-radius:12px;padding:10px;margin-top:8px;text-decoration:none;color:inherit;box-shadow:0 3px 14px rgba(20,20,40,.07)}
+#chat .ecard:hover{transform:translateY(-1px)}
+#chat .ec-icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+#chat .ec-main{flex:1;min-width:0}
+#chat .ec-n{font-size:12.5px;font-weight:700;color:#1F2430;margin:0}
+#chat .ec-d{font-size:10.5px;color:#8A93A3;line-height:1.4;margin:3px 0 0}
+#chat .ec-go{font-size:10.5px;font-weight:700;color:var(--red);background:#FFF1EC;border-radius:999px;padding:4px 9px;white-space:nowrap}
+/* 知识卡 */
+#chat .kb{max-width:440px;background:#fff;border-radius:12px;padding:11px 12px;margin-top:8px;box-shadow:0 3px 14px rgba(20,20,40,.07)}
+#chat .kb-t{font-size:12px;font-weight:800;color:#1F2430;display:flex;align-items:center;gap:5px}
+#chat .kb-t i{color:var(--red)}
+#chat .kb-a{font-size:12px;color:#3A4150;line-height:1.7;margin:7px 0 0;white-space:pre-line}
+#chat .kb-c{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:10.5px;color:var(--red)}
+#chat .kb-c a{color:var(--red);font-weight:600;text-decoration:none}
+/* 选项 chips */
+#chat .opts{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px;max-width:440px}
+#chat .opt{font-size:11.5px;color:#5A6270;background:#fff;border:1px solid #EDEFF3;border-radius:999px;padding:6px 11px;cursor:pointer}
+#chat .opt:hover{background:#FFF1EC;border-color:#FFD4C5;color:var(--red)}
+#chat .tag{font-size:10px;color:#B4BAC6;margin-top:6px;display:block}
+/* 打字动画 */
+#chat .bub.typing span{display:inline-block;width:5px;height:5px;margin:0 2px;border-radius:50%;background:#B4BAC6;animation:bl 1s infinite}
+#chat .bub.typing span:nth-child(2){animation-delay:.15s}
+#chat .bub.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+/* 底部输入 + 快捷问法 */
+.asst-foot{display:flex;gap:8px;margin-top:12px;align-items:center}
+.asst-foot input{flex:1;height:42px;border:1px solid var(--pc-border);border-radius:10px;padding:0 14px;font-size:13px;outline:0}
+.asst-quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.asst-quick .q{font-size:11px;color:var(--red);background:#FFF1EC;border-radius:999px;padding:5px 10px;cursor:pointer;white-space:nowrap}
+.asst-tip{font-size:11px;color:#9A9A9A;margin-top:10px}
+/* 嵌入模式：右侧抽屉 iframe(?embed=1) 只留会话区 */
+body.embed{min-width:0;background:#fff}
+body.embed .top-bar,body.embed .main-nav,body.embed .breadcrumb,body.embed .page-head,body.embed .footer,body.embed .asst-side{display:none!important}
+body.embed .container{padding:0;width:100%;max-width:none}
+body.embed .grid-2{display:block}
+body.embed .asst-wrap{border:0;border-radius:0;padding:0}
+body.embed #chat{height:auto;min-height:52vh;padding:12px!important}
+body.embed .asst-foot{margin:10px 12px 14px}
+</style></head>
 <body>
 <div class="top-bar"><div class="container" style="display:flex;justify-content:space-between;align-items:center;height:36px"><div class="tb-left"><a href="../index.html" class="portal-link"><i class="fas fa-arrow-left"></i> 返回总门户</a><a href="index-PC-mai.html">返回首页</a><span>诸暨·大唐</span><a href="help.html">帮助中心</a></div><div class="tb-right"><a href="messages.html">消息中心</a><a href="orders.html?status=all">我的订单</a><a href="login.html">登录/注册</a></div></div></div>
 <nav class="main-nav"><div class="container" style="display:flex;align-items:center;justify-content:space-between;height:72px"><a href="index-PC-mai.html" class="logo"><div class="icon"><i class="fas fa-socks"></i></div><div class="text">袜<span>掌柜</span></div></a><ul class="nav-menu"><li><a href="index-PC-mai.html">首页</a></li><li><a href="video.html">视频看货</a></li><li><a href="ai.html">AI工具</a></li><li><a href="purchase-order.html">进货单</a></li><li><a href="mine.html">我的</a></li></ul><form class="search-box" action="search.html" method="get"><input type="text" name="keyword" placeholder="搜袜子 / 原料 / 品牌 / 工厂…"><button type="submit"><i class="fas fa-search"></i></button></form></div></nav>
 <div class="container"><div class="breadcrumb"><a href="index-PC-mai.html">首页</a> / AI 服务助手</div>
-<div class="page-head"><div><h1>袜掌柜小助手</h1><p>按意图智能匹配平台服务 · 规则路由，不接模型</p></div><button class="btn btn-ghost" onclick="aiHuman()"><i class="fas fa-headset"></i> 人工</button></div>
-<div class="grid-2"><div class="card"><div class="card-title"><i class="fas fa-comments"></i>对话</div><div id="chat" style="height:460px;overflow:auto;padding:8px;background:#F8FAFC;border-radius:10px"></div><div style="display:flex;gap:8px;margin-top:12px"><input class="input" id="q" placeholder="说一句你想办的事，如：我要查订单"><button class="btn btn-primary" onclick="aiSend()">发送</button></div></div>
-<div><div class="card"><div class="card-title"><i class="fas fa-bolt"></i>快捷问法</div><div id="quick"></div></div><div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>说明</div><p class="muted" style="font-size:12px;line-height:2">助手只做导航与轻服务问答，不读订单、不写工单、不做多轮记忆。每轮回复至少给一个可点入口。</p></div></div></div></div>
+<div class="page-head"><div><h1>袜掌柜小助手</h1><p>按意图智能匹配平台服务 · 规则路由</p></div><button class="btn btn-ghost" onclick="toHuman()"><i class="fas fa-headset"></i> 人工</button></div>
+<div class="grid-2">
+  <div class="asst-wrap">
+    <div id="chat"></div>
+    <div class="asst-quick" id="quick"></div>
+    <div class="asst-foot"><input id="inp" placeholder="说说你想做什么，比如：我想找纯棉男袜" onkeydown="if(event.key==='Enter')submit()"><button class="btn btn-primary" onclick="submit()"><i class="fas fa-paper-plane"></i> 发送</button></div>
+    <div class="asst-tip">意图识别与功能路由由平台配置，答案仅供参考（原型演示）</div>
+  </div>
+  <div class="asst-side"><div class="card"><div class="card-title"><i class="fas fa-circle-info"></i>说明</div><p class="muted" style="font-size:12px;line-height:2">助手只做导航与轻服务问答，不读订单、不写工单、不做多轮记忆。每轮回复至少给一个可点入口。</p></div></div>
+</div></div>
+<div id="toast" style="position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;z-index:200;display:none"></div>
 <div class="footer"><div class="container">袜掌柜买家版 · PC 原型</div></div>
-<script src="pc-common.js"></script><script src="pc-study.js"></script><script src="pc-expo.js"></script><script src="pc-user.js"></script><script src="pc-assistant.js"></script>
+<script src="pc-common.js"></script>
+<script src="../shared/ai-assistant-data.js"></script>
 <script>
+/* ===== 与移动端 ai-assistant.html 同源的交互逻辑 ===== */
+var EMBED=/[?&]embed=1/.test(location.search);
+if(EMBED){document.body.classList.add('embed')}
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 
-var quick=['我想找纯棉男袜','我要查订单','平台怎么收费','申请线上开店'];
-function esc(s){return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function renderReply(r){
-  if(r.kind==='empty'){aiToast(r.text);return}
-  var h='<div style="margin:8px 0;padding:10px 12px;background:#fff;border-radius:8px;border:1px solid #E5E7EB;font-size:13px;line-height:1.8"><b>小助手：</b>'+esc(r.text)+'</div>';
-  if(r.options)h+='<div style="margin:8px 0 8px 30px">'+r.options.map(function(o,i){return '<button class="btn btn-ghost" style="margin:0 6px 6px 0;padding:6px 12px" onclick="aiOpt('+i+')">'+esc(o)+'</button>'}).join('')+'</div>';
-  if(r.cards)h+='<div style="margin:8px 0 8px 30px">'+r.cards.map(function(c){return '<a href="'+c.url+'" style="display:block;border:1px solid #E5E7EB;border-radius:8px;padding:10px;margin-bottom:8px;background:#fff"><i class="'+c.icon+'" style="color:#FF4D2D;margin-right:8px"></i><b>'+c.name+'</b><div class="muted" style="font-size:11px;margin-top:4px">'+c.desc+'</div></a>'}).join('')+'</div>';
-  if(r.knowledge)h+='<div style="margin:8px 0 8px 30px;padding:10px;background:#F0FDF4;border-radius:8px;font-size:12px;line-height:1.8">'+r.knowledge.answer.map(function(x){return '· '+x}).join('<br>')+'</div>';
-  if(r.links)h+='<div style="margin:8px 0 8px 30px">'+r.links.map(function(l){return '<a class="btn btn-ghost" style="margin-right:8px;padding:6px 12px" href="'+l.url+'">'+l.name+'</a>'}).join('')+'</div>';
-  if(r.phone)h+='<div class="muted" style="font-size:11px;margin-left:30px">人工：'+r.phone+'（周一至周六 9:00–18:00）</div>';
-  document.getElementById('chat').insertAdjacentHTML('beforeend',h);
-  document.getElementById('chat').scrollTop=document.getElementById('chat').scrollHeight;
+function cardHTML(url){
+  var key=url.split('?')[0],c=CARDS[key];
+  if(!c)return '';
+  return '<a class="ecard" href="'+url+'"><div class="ec-icon" style="background:'+c.g+'"><i class="fas '+c.i+'"></i></div>'
+    +'<div class="ec-main"><p class="ec-n">'+c.n+'</p><p class="ec-d">'+c.d+'</p></div>'
+    +'<span class="ec-go">去这里<i class="fas fa-chevron-right" style="font-size:8px;margin-left:3px"></i></span></a>';
 }
-function aiSendText(t){
-  t=String(t||'').trim();if(!t){aiToast('说点什么吧');return}
-  document.getElementById('chat').insertAdjacentHTML('beforeend','<div style="text-align:right;margin:8px 0"><span style="display:inline-block;background:#FF4D2D;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px">'+esc(t)+'</span></div>');
-  setTimeout(function(){renderReply(aiReply(t))},220);
+function scrollBottom(){setTimeout(function(){var c=$('chat');c.scrollTop=c.scrollHeight},60)}
+function addBot(html){
+  var d=document.createElement('div');d.className='m bot';
+  d.innerHTML='<div class="bot-ava"><i class="fas fa-wand-magic-sparkles"></i></div><div style="flex:1">'+html+'</div>';
+  $('chat').appendChild(d);scrollBottom();return d;
 }
-function aiSend(){aiSendText(document.getElementById('q').value);document.getElementById('q').value=''}
-function aiOpt(i){var o=AI_LAST_OPTIONS[i];if(!o)return;document.getElementById('chat').insertAdjacentHTML('beforeend','<div style="text-align:right;margin:8px 0"><span style="display:inline-block;background:#FF4D2D;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px">'+esc(o.label)+'</span></div>');renderReply(aiOptionReply(i))}
-function aiHuman(){renderReply(aiHumanReply())}
-document.getElementById('quick').innerHTML=quick.map(function(q){return '<button class="btn btn-ghost" style="margin:0 8px 8px 0" onclick="aiSendText(\''+q+'\')">'+q+'</button>'}).join('');
-renderReply({kind:'L1',text:'你好，我是袜掌柜小助手。直接说你要办的事，我帮你找入口。',cards:AI_CARDS.common});
+function addUser(text){
+  var d=document.createElement('div');d.className='m user';
+  d.innerHTML='<div class="bub">'+esc(text)+'</div>';
+  $('chat').appendChild(d);scrollBottom();
+}
+function botText(text){return '<div class="bub">'+text+'</div>'}
+function botCards(cards,prefix){
+  var h=prefix?botText(prefix):'';
+  h+='<div>'+cards.map(cardHTML).join('')+'</div>';
+  return h;
+}
+function botKB(item){
+  var h='<div class="kb">';
+  if(item.t)h+='<div class="kb-t"><i class="fas fa-circle-info"></i>'+item.t+'</div>';
+  h+='<div class="kb-a">'+esc(item.a)+'</div>';
+  if(item.cards&&item.cards.length){
+    h+='<div class="kb-c">'+item.cards.map(function(u){var c=CARDS[u.split('?')[0]];return c?'<a href="'+u+'"><i class="fas fa-arrow-right" style="font-size:8px;margin-right:3px"></i>'+c.n+'</a>':''}).join('')+'</div>';
+  }
+  return h+'</div>';
+}
+function botOpts(question,opts){
+  var h=botText(question)+'<div class="opts">';
+  opts.forEach(function(o,i){h+='<span class="opt" onclick="pickOpt('+i+')">'+esc(o.t)+'</span>'});
+  return h+'</div>';
+}
+var pendingOpts=null;
+function pickOpt(i){
+  if(!pendingOpts)return;
+  var o=pendingOpts[i];pendingOpts=null;
+  addUser(o.t);
+  typing(function(){
+    if(o.cards)addBot(botCards(o.cards,'好的，去这里最直接：'));
+    else addBot(botText('这个我先记下来，稍后给你更准确的答复。'));
+  });
+}
+function typing(cb){
+  var d=addBot('<div class="bub typing"><span></span><span></span><span></span></div>');
+  setTimeout(function(){d.remove();cb()},380);
+}
+function score(text,keys){var s=0;for(var i=0;i<keys.length;i++){if(text.indexOf(keys[i])>=0)s+=keys[i].length}return s}
+function route(text){
+  var t=(text||'').trim();
+  var best=null,bestScore=0;
+  INTENTS.forEach(function(it){var s=score(t,it.keys);if(s>bestScore){bestScore=s;best=it}});
+  var kbBest=null,kbScore=0;
+  KB_ITEMS.forEach(function(k){if(!k.keys.length)return;var s=score(t,k.keys);if(s>kbScore){kbScore=s;kbBest=k}});
+  if(best&&bestScore>=2&&bestScore>kbScore){
+    if(best.clarify){var q=best.clarify[0];pendingOpts=q.opts;addBot(botOpts(q.q,q.opts))}
+    else addBot(botCards(best.cards,'这件事可以直接在下面这些地方办：'));
+    return;
+  }
+  if(kbBest&&kbScore>=2){addBot(botKB(kbBest));return}
+  addBot(botKB(KB_ITEMS[KB_ITEMS.length-1]));
+}
+function submit(v){
+  var t=(v===undefined?$('inp').value:v||'').trim();
+  if(!t){toast('说点什么吧');return}
+  addUser(t);$('inp').value='';pendingOpts=null;
+  typing(function(){route(t)});
+}
+function toHuman(){
+  addUser('我要找人工');
+  typing(function(){
+    addBot('<div class="kb"><div class="kb-t"><i class="fas fa-headset"></i>人工客服</div>'
+      +'<div class="kb-a">服务时间：周一至周六 9:00–18:00\n客服电话：0575-8888xxxx（占位）\n紧急投诉可先在「投诉建议」提交，平台客服会按提交顺序优先处理。</div>'
+      +'<div class="kb-c"><a href="complaint.html"><i class="fas fa-arrow-right" style="font-size:8px;margin-right:3px"></i>投诉建议</a></div></div>');
+  });
+}
+function toast(msg){var t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(t._tm);t._tm=setTimeout(function(){t.style.display='none'},1600)}
 
+/* init：与移动端首屏一致 */
+$('quick').innerHTML=quickAsk.map(function(q){return '<span class="q" onclick="submit(\''+q+'\')">'+q+'</span>'}).join('');
+addBot(botText(welcome.replace(/\n/g,'<br>')));
+addBot('<div class="opts">'
+  +'<span class="opt" onclick="submit(\'我想找货\')">我要找货</span>'
+  +'<span class="opt" onclick="submit(\'查我的订单\')">查订单</span>'
+  +'<span class="opt" onclick="submit(\'我要开店入驻\')">我要开店</span>'
+  +'<span class="opt" onclick="submit(\'平台怎么收费\')">平台收费</span>'
+  +'</div><span class="tag">也可以直接打字问我，比如「袜子怎么发货」「补贴怎么申请」</span>');
+
+/* 嵌入 iframe 内：对话卡片链接在顶层窗口打开 */
+if(EMBED){
+  $('chat').addEventListener('click',function(e){
+    var a=e.target.closest?e.target.closest('a'):null;
+    if(a&&a.getAttribute('href')){e.preventDefault();window.top.location.href=a.getAttribute('href')}
+  });
+}
 </script>
 <script src="../shared/page-prd.js?v=20261216pc4"></script>
 </body></html>

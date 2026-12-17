@@ -33,3 +33,11 @@ function syncTopAuth(){
   var r=document.querySelector('[data-register-link]');if(r&&isLogged())r.style.display='none';
 }
 document.addEventListener('DOMContentLoaded',syncTopAuth);
+
+/* 全局 AI 服务助手悬浮入口（PC）：动态注入，避免在 ai-assistant 页重复 */
+(function(){
+  if(/ai-assistant\.html/.test(location.pathname))return;
+  if(document.getElementById('__aiFabPcLoader'))return;
+  var s=document.createElement('script');s.id='__aiFabPcLoader';s.src='../shared/ai-fab-pc.js';
+  (document.head||document.body).appendChild(s);
+})();
